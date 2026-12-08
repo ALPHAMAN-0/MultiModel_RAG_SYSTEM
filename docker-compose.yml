@@ -1,0 +1,18 @@
+services:
+  chatbot:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      # the book is not in the repository: put it in ./data first
+      - ./data/Machine_Learning_Essentials.pdf:/app/data/Machine_Learning_Essentials.pdf:ro
+      - index:/app/index
+      - state:/app/state
+    restart: unless-stopped
+
+volumes:
+  index:
+  state:

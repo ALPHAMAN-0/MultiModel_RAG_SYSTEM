@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Machine Learning Essentials · Book Chatbot</title>
+  <meta name="description" content="Ask questions about the textbook Machine Learning Essentials. Answers cite pages, tables and figures.">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#question">Skip to the question box</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>Machine Learning Essentials · Book Chatbot</h1>
+      <p class="tagline">Answers come only from the 48-page textbook, with page references.</p>
+    </div>
+    <div class="topbar-actions">
+      <span id="health" class="pill pill-unknown" role="status">Checking</span>
+      <button id="new-chat" class="btn btn-ghost" type="button">New chat</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="chat" aria-labelledby="chat-title">
+      <h2 id="chat-title" class="sr-only">Conversation</h2>
+      <div id="log" class="log" role="log" aria-live="polite" aria-relevant="additions text" aria-busy="false">
+        <div id="empty" class="empty">
+          <h3>Ask the book</h3>
+          <p>Questions about tables, figures and calculations work well. Try one of these:</p>
+          <ul class="examples">
+            <li><button type="button" class="example">Which algorithms are slow to scale to big data?</button></li>
+            <li><button type="button" class="example">Loan tree: income above 40k, debt ratio 0.5. Approve?</button></li>
+            <li><button type="button" class="example">House-price model: 70 m², 5 years old. Price?</button></li>
+            <li><button type="button" class="example">Does ridge regression set weights to exactly zero?</button></li>
+            <li><button type="button" class="example">What is the capital of France?</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <form id="ask-form" class="composer" novalidate>
+        <label for="question" class="sr-only">Your question about the book</label>
+        <textarea id="question" name="question" rows="1" placeholder="Ask a question about the book" autocomplete="off" aria-describedby="composer-hint"></textarea>
+        <button id="send" class="btn btn-primary" type="submit">Send</button>
+        <p id="composer-hint" class="composer-hint">Enter to send · Shift+Enter for a new line</p>
+      </form>
+    </section>
+
+    <aside class="side" aria-label="Evidence and usage">
+      <section id="evidence-panel" class="panel" aria-labelledby="evidence-title">
+        <div class="panel-head">
+          <h2 id="evidence-title">Evidence</h2>
+          <p id="evidence-for" class="evidence-for"></p>
+        </div>
+        <div id="evidence" class="evidence">
+          <p class="hint">The table or figure behind an answer appears here. Click a source under any answer to see its evidence again.</p>
+        </div>
+      </section>
+
+      <details class="panel usage">
+        <summary>Usage</summary>
+        <div id="metrics" class="metrics"><p class="hint">Loading</p></div>
+      </details>
+    </aside>
+  </main>
+</body>
+</html>

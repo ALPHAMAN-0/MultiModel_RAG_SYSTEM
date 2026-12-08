@@ -1,0 +1,18 @@
+# API
+fastapi==0.165.2
+uvicorn[standard]==0.56.0
+pydantic==2.14.4
+python-dotenv==1.2.4
+httpx==0.29.0
+
+# PDF extraction
+pymupdf==2.2
+
+# retrieval: local embeddings (ONNX, no PyTorch), FAISS, BM25
+fastembed==0.9.1
+faiss-cpu==1.16.1
+numpy==2.5.5
+rank-bm25==0.2.2
+
+# tests
+pytest==9.2.0
