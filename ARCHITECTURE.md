@@ -65,6 +65,7 @@ POST /ask {"question": "Loan tree: income above 40k, debt ratio 0.5. Approve?"}
         │  top 6 chunks, each with its cosine similarity
         ▼
    best similarity < 0.50 and nothing named? ──yes──► "I don't know..." , sources []
+   names only labels the book does not have? ─yes──► "I don't know. The book has no Table 9.9.9."
         │ no                                          (no LLM call)
         ▼  app/prompts.py: rules + passages [S1]..[S6] (+ last turns if session_id)
         │

@@ -36,7 +36,8 @@ uvicorn app.main:app --port 8000
 ```
 
 Open http://localhost:8000 for the web page, or http://localhost:8000/docs for the API.
-If you skip `build_index`, the server builds the index itself on first start.
+If you skip `build_index`, the server builds the index itself on first start (about a minute;
+the port opens when the log says `Application startup complete`).
 
 ```bash
 curl -s -X POST localhost:8000/ask -H 'content-type: application/json' \
@@ -52,6 +53,8 @@ docker compose up --build       # http://localhost:8000
 ```
 
 The image already holds the embedding models (about 1 GB), so the container needs internet only for the LLM.
+The first start builds the index (about a minute) into the `index` volume. The figure PNGs are not in
+git or in a volume: whenever they are missing, the server renders them again from the PDF at startup.
 
 ### Kaggle (nothing to install)
 
@@ -70,7 +73,7 @@ After changing the code, run `python -m scripts.make_kaggle_notebook` to rebuild
 ### Tests and evaluation
 
 ```bash
-pytest                              # 120 unit/API tests, no key needed (the LLM is faked)
+pytest                              # 127 unit/API tests, no key needed (the LLM is faked)
 python -m eval.run_eval --retrieval-only   # is the right page found? no key needed
 python -m eval.run_eval             # the 35 test questions through the real LLM
 python -m scripts.inspect_pages --pages 18 33   # what the parser extracted from a page
@@ -214,12 +217,17 @@ without picture search.
 
 ### Answering only from the book, and "I don't know"
 
-Two layers:
+Three layers:
 
-1. **Similarity gate:** if no chunk has cosine similarity ≥ 0.50 with the question (and no table
+1. **A table, figure or equation the book does not have:** if the question names only labels that
+   are not in the book ("What does Table 9.9.9 compare?"), the answer is "I don't know. The book has
+   no Table 9.9.9." without calling the LLM. Search would otherwise bring back other tables, and the
+   LLM would have to notice the number does not match. A real label next to a missing one still
+   goes to the LLM.
+2. **Similarity gate:** if no chunk has cosine similarity ≥ 0.50 with the question (and no table
    or figure is named), the answer is "I don't know" without calling the LLM. Answerable test
    questions score 0.64–0.85; unrelated ones (capital of France) score ~0.40.
-2. **Prompt rules:** many questions are *about* machine learning but not answered by *this* book
+3. **Prompt rules:** many questions are *about* machine learning but not answered by *this* book
    (Adam's default learning rate). The LLM is told to use only the passages, never its own
    knowledge, to reply `"answerable": false` when a needed fact is missing, and to correct a
    false premise ("Does ridge set weights to exactly zero?" → no, only lasso does). When
@@ -283,7 +291,9 @@ figure next to the answer, and cost/speed tracking (`/metrics`, and per answer i
   what the evaluation measured; the picture requests themselves are covered by unit tests only.
 * **Picture search is a weak signal.** It improves the ranking of figures, but its scores overlap
   with unrelated questions, so it cannot decide on its own (weight 0.2). jina-clip-v1 adds a 0.9 GB
-  download and about 1 GB of memory; `IMAGE_EMBED_MODEL=none` switches picture search off.
+  download and about 1 GB of memory; `IMAGE_EMBED_MODEL=none` switches picture search off. If the
+  model cannot be loaded (no internet for the download), picture search turns itself off with a
+  warning and text search still works.
 * **Figure descriptions are only as good as the vision model.** Values read off plots are
   approximate ("about 0.6 at 0.07"). A new PDF needs a vision key to describe its figures;
   without one only the caption and the text inside the figure are searchable.

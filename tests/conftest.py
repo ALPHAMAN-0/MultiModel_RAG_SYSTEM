@@ -14,7 +14,7 @@ from app import llm
 from app.chunker import Chunk
 from app.config import settings
 from app.llm import LLMError, LLMResponse
-from app.store import Hit
+from app.store import Hit, unknown_labels
 
 PDF = settings.pdf_path
 needs_pdf = pytest.mark.skipif(not Path(PDF).exists(), reason="book PDF not in data/")
@@ -45,6 +45,9 @@ class FakeStore:
     def search(self, query: str, k: int = 6) -> list[Hit]:
         self.queries.append(query)
         return [Hit(replace(c), 0.03, self.similarity, 5.0) for c in self.chunks[:k]]
+
+    def labels_not_in_book(self, text: str) -> list[str]:
+        return unknown_labels(text, {c.label.lower() for c in self.chunks if c.label})
 
 
 class FakeLLM:

@@ -27,13 +27,15 @@ Each question has the expected answer, the expected page(s) and label, words tha
 Run it with `python -m eval.run_eval` (writes `eval/results.json` and `eval/results.md`) or
 `python -m eval.run_eval --retrieval-only` (no LLM key needed).
 
-There are also **120 unit and API tests** (`pytest`), which do not need a key: the required JSON
+There are also **127 unit and API tests** (`pytest`), which do not need a key: the required JSON
 format, empty / too long / wrong-type questions (422), LLM errors and bad LLM replies (503),
-a missing or unreadable PDF, unexpected errors (JSON 500, or an `error` event in the stream),
-the calculator (including attempts to make it hang), the chunker on the real PDF (15 tables,
-18 figures, 4 equations, 10 worked examples, none of them split), chat history, and the multimodal
-part (picture search, which figure pictures are sent, the request format for each provider, and the
-fallback to text when a picture request fails or returns broken JSON).
+a missing or unreadable PDF, a question about a table the book does not have, unexpected errors
+(JSON 500, or an `error` event in the stream), the calculator (including attempts to make it
+hang), the chunker on the real PDF (15 tables, 18 figures, 4 equations, 10 worked examples, none of
+them split), chat history, and the multimodal
+part (picture search, which figure pictures are sent, the request format for each provider, the
+fallback to text when a picture request fails or returns broken JSON, figure PNGs rendered again
+when a saved index is loaded without them, and an image model that cannot load).
 
 ## Results
 

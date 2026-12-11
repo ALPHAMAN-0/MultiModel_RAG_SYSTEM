@@ -13,6 +13,7 @@ from app.history import ChatHistory
 from app.llm import LLMError
 from app.main import create_app
 from app.pipeline import RAGPipeline
+from app.store import unknown_labels
 from tests.conftest import FakeLLM, FakeStore
 
 
@@ -276,3 +277,24 @@ def test_off_topic_follow_up_is_still_gated(tmp_path):
     r = client.post("/ask", json={"question": "And the capital of France?", "session_id": "s1"})
     assert r.json() == {"answer": "I don't know. The book does not cover this question.", "sources": []}
     assert len(llm.calls) == 1
+
+
+def test_a_table_the_book_does_not_have_is_refused_without_the_llm(tmp_path):
+    client, llm, _ = make_client(tmp_path)  # the passages found are about other tables
+    r = client.post("/ask", json={"question": "What does Table 9.9.9 compare?"})
+    assert r.json() == {"answer": "I don't know. The book has no Table 9.9.9.", "sources": []}
+    assert llm.calls == []
+
+
+def test_a_real_label_next_to_a_missing_one_still_goes_to_the_llm(tmp_path):
+    client, llm, _ = make_client(tmp_path)
+    r = client.post("/ask", json={"question": "Is Table 3.5.1 the same as Table 9.9.9?"})
+    assert r.json()["sources"] != []
+    assert len(llm.calls) == 1
+
+
+def test_labels_named_in_a_question_are_matched_to_the_book():
+    known = {"table 3.5.1", "figure 7.1.1", "table a.1.1"}
+    text = "Compare table 3.5.1, Fig. 7.1.1, Table A.1.1, Eq. 9.9.9 and Figure 7.1.1 again"
+    assert unknown_labels(text, known) == ["Equation 9.9.9"]
+    assert unknown_labels("What is lasso?", known) == []

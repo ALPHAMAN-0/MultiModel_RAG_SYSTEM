@@ -98,3 +98,25 @@ Other mistakes that the tests and reviews caught:
   figure in the top 3 to the vision model" would have sent a regression plot (Figure 3.3.1) along
   with the loan-tree question, which the search output showed. A figure now also has to match
   almost as well as the best passage.
+
+## Final check before merging the multimodal branch
+
+Before merging `multimodal` into `main`, I had Claude Code check the whole project against the task
+PDF with three ECC review agents: `rag-pipeline-reviewer` (requirements 1-7), `fastapi-reviewer` (the
+`/ask` format, error handling, Docker) and `code-reviewer` (the multimodal changes). None of them found
+a blocking bug. What they found, and what was changed:
+
+* All three found that a new Docker container keeps the `index` volume but not the figure PNGs, so
+  the picture step quietly stopped working after `docker compose up --build`. The server now renders
+  missing PNGs at startup. I did not take the other suggestion, a Docker volume for the PNGs, because
+  rendering them again also covers a local run where someone deleted `data/figures`.
+* If the 0.9 GB image model could not be downloaded, the whole index failed to load, so the optional
+  picture search took text search down with it. Now picture search turns itself off with a warning.
+* "What does Table 9.9.9 compare?" reached the LLM with passages about other tables. A question that
+  names only labels the book does not have now gets "I don't know" without an LLM call.
+* Gemini retried a failing picture request three times before falling back to text (NIM and Groq
+  retry once). It now retries once too.
+
+Not changed: for "What is the sigmoid function formula?" two figures rank above the equation chunk
+(it is 4th of 6, so the LLM still sees it), and the tokens of a failed picture request are not
+counted in the cost estimate.

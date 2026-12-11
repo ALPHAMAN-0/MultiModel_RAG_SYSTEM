@@ -12,7 +12,7 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-from app import llm
+from app import indexing, llm
 from app.chunker import Chunk
 from app.config import settings
 from app.images import image_bytes
@@ -20,7 +20,7 @@ from app.llm import GeminiClient, GroqClient, ImageInput, LLMError, NIMClient, m
 from app.main import create_app
 from app.pipeline import RAGPipeline
 from app.store import VectorStore
-from tests.conftest import FIGURE, TABLE, TEXT, FakeLLM, FakeStore, chunk
+from tests.conftest import FIGURE, TABLE, TEXT, FakeLLM, FakeStore, chunk, needs_pdf
 from tests.test_llm import chat_reply, nim_settings
 
 PNG = base64.b64decode(  # a 1x1 PNG
@@ -289,3 +289,54 @@ def test_which_clients_can_read_pictures():
     client = make_llm(nim_settings(nim_vision_model="nvidia/vl-model"))
     assert client.supports_images and client.vision_name == "nim/nvidia/vl-model"
     assert not make_llm(nim_settings(nim_vision_model="")).supports_images
+
+
+def test_a_failing_gemini_picture_request_is_retried_only_once(fake_post):
+    calls, replies = fake_post
+    replies.extend([llm.httpx.Response(503, json={"error": {"message": "overloaded"}}) for _ in range(4)])
+    with pytest.raises(LLMError, match="503"):
+        GeminiClient("test-key", "gemini-2.5-flash", retries=3).complete_json("system", "question", [IMAGE])
+    assert len(calls) == 2
+
+
+# ---------------------------------------------------------------- startup without pictures
+
+
+def test_an_image_model_that_cannot_load_only_turns_picture_search_off(monkeypatch):
+    def no_download(*args, **kwargs):
+        raise OSError("no internet")
+
+    monkeypatch.setattr(indexing, "ImageEmbedder", no_download)
+    assert indexing.make_image_embedder(replace(settings, image_embed_model="jinaai/jina-clip-v1")) is None
+
+
+def test_missing_pictures_are_rendered_when_a_saved_index_is_loaded(tmp_path, monkeypatch):
+    """A new Docker container keeps the index volume but starts without the PNGs."""
+    chunks, figures = small_book(tmp_path)
+    VectorStore.build(chunks, FakeTextEmbedder(), None, FakeImageEmbedder(), figures).save(tmp_path / "index")
+    empty = tmp_path / "new-container-figures"
+    rendered = []
+    monkeypatch.setattr(indexing, "Embedder", lambda *a: FakeTextEmbedder())
+    monkeypatch.setattr(indexing, "make_image_embedder", lambda s: FakeImageEmbedder())
+    monkeypatch.setattr(indexing, "render_missing_figures", lambda s: rendered.append(s.figures_dir))
+
+    store = indexing.load_or_build(replace(settings, index_dir=tmp_path / "index", figures_dir=empty))
+    assert store.image_embedder is not None and rendered == [empty]
+
+    rendered.clear()  # the pictures are there: nothing to do
+    indexing.load_or_build(replace(settings, index_dir=tmp_path / "index", figures_dir=figures))
+    assert rendered == []
+
+    def no_pdf(s):
+        raise FileNotFoundError("the PDF is gone")
+
+    monkeypatch.setattr(indexing, "render_missing_figures", no_pdf)  # the index still loads
+    assert indexing.load_or_build(replace(settings, index_dir=tmp_path / "index", figures_dir=empty)) is not None
+
+
+@needs_pdf
+def test_render_missing_figures_draws_every_figure_once(tmp_path):
+    s = replace(settings, figures_dir=tmp_path)
+    assert indexing.render_missing_figures(s) == 18
+    assert len(list(tmp_path.glob("figure-*.png"))) == 18
+    assert indexing.render_missing_figures(s) == 0

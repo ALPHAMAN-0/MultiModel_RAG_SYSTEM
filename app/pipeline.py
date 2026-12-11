@@ -25,7 +25,7 @@ from app.images import image_bytes
 from app.llm import ImageInput, LLMClient, LLMError, LLMResponse
 from app.metrics import Metrics, estimate_cost
 from app.prompts import SYSTEM_PROMPT, build_user_prompt
-from app.store import Hit, VectorStore
+from app.store import Hit, VectorStore, named_labels
 
 log = logging.getLogger(__name__)
 
@@ -49,6 +49,8 @@ class Retrieval:
     # judged on the question alone, not on the follow-up query (which borrows the last question)
     gate_similarity: float = 0.0
     named_label: bool = False
+    # the question names only tables/figures/equations the book does not have ("Table 9.9.9")
+    missing_labels: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -166,6 +168,9 @@ class RAGPipeline:
             query = f"{history[-1][0]} {question}"
         hits = self.store.search(query, k=self.settings.top_k)
         own = hits if query == question else self.store.search(question, k=self.settings.top_k)
+        missing = self.store.labels_not_in_book(question)
+        if len(missing) < len(named_labels(question)):  # one of them is in the book: let the LLM answer
+            missing = []
         return Retrieval(
             question,
             query,
@@ -174,6 +179,7 @@ class RAGPipeline:
             (time.perf_counter() - t0) * 1000,
             gate_similarity=max((h.similarity for h in own), default=0.0),
             named_label=any(h.forced for h in own),
+            missing_labels=missing,
         )
 
     def select_images(self, r: Retrieval) -> list[tuple[int, ImageInput]]:
@@ -219,6 +225,9 @@ class RAGPipeline:
     def generate(self, r: Retrieval) -> AnswerResult:
         if not r.hits or self.is_off_topic(r):
             return AnswerResult(NOT_IN_BOOK, [], False, r.hits, timings_ms={"retrieval": r.ms, "llm": 0.0})
+        if r.missing_labels:  # the passages found are about something else; the LLM could only guess
+            answer = f"I don't know. The book has no {' or '.join(r.missing_labels)}."
+            return AnswerResult(answer, [], False, r.hits, timings_ms={"retrieval": r.ms, "llm": 0.0})
         if self.llm is None:
             raise LLMError("no LLM is configured (set GEMINI_API_KEY, GROQ_API_KEY or NVIDIA_API_KEY in .env)")
 

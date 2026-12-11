@@ -43,6 +43,27 @@ _STOP = set(
 )
 
 
+def named_labels(text: str) -> list[str]:
+    """The tables, figures and equations a text names, as by_label keys: ["figure 7.1.1", ...]."""
+    keys: list[str] = []
+    for kind, number in LABEL_REF.findall(text):
+        word = {"fig": "figure", "eq": "equation"}.get(kind.lower().rstrip("."), kind.lower())
+        key = f"{word} {number.lower()}"
+        if key not in keys:
+            keys.append(key)
+    return keys
+
+
+def unknown_labels(text: str, known: set[str]) -> list[str]:
+    """Labels the text names that are not in the book, written as the book would: ["Table 9.9.9"]."""
+    out = []
+    for key in named_labels(text):
+        if key not in known:
+            word, number = key.split(" ", 1)
+            out.append(f"{word.capitalize()} {number.upper()}")
+    return out
+
+
 def tokenize(text: str) -> list[str]:
     tokens = re.findall(r"[a-z0-9]+(?:[.\-][a-z0-9]+)*", text.lower())
     return [t for t in tokens if t not in _STOP]
@@ -94,6 +115,8 @@ class VectorStore:
         self.index.add(vectors)
         self.bm25 = BM25Okapi([tokenize(c.text) for c in chunks])
         self.by_label = {c.label.lower(): i for i, c in enumerate(chunks) if c.label}
+        # every label the book has: its own chunk, or named in a chunk's text
+        self.known_labels = set(self.by_label) | {key for c in chunks for key in named_labels(c.text)}
 
         # image search: one vector per figure picture, row j belongs to chunk image_rows[j]
         self.image_embedder: ImageEmbedder | None = None
@@ -192,9 +215,8 @@ class VectorStore:
                 fused[i] = fused.get(i, 0.0) + weight / (RRF_K + rank + 1)
 
         forced = []
-        for kind, number in LABEL_REF.findall(query):
-            word = {"fig": "figure", "eq": "equation"}.get(kind.lower().rstrip("."), kind.lower())
-            i = self.by_label.get(f"{word} {number}".lower())
+        for key in named_labels(query):
+            i = self.by_label.get(key)
             if i is not None and i not in forced:
                 forced.append(i)
 
@@ -215,3 +237,7 @@ class VectorStore:
                 )
             )
         return hits
+
+    def labels_not_in_book(self, text: str) -> list[str]:
+        """The tables, figures and equations the text names that the book does not have."""
+        return unknown_labels(text, self.known_labels)

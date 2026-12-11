@@ -131,7 +131,11 @@ class GeminiClient:
         }
         t0 = time.perf_counter()
         data = _post_with_retries(
-            url, json=body, headers={"x-goog-api-key": self.api_key}, timeout=self.timeout, retries=self.retries
+            url,
+            json=body,
+            headers={"x-goog-api-key": self.api_key},
+            timeout=self.timeout,
+            retries=min(self.retries, 1) if images else self.retries,  # a failed image call falls back fast
         )
         candidates = data.get("candidates") or []
         if not candidates:
