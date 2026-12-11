@@ -126,7 +126,7 @@ class RAGPipeline:
         if not r.hits or self.is_off_topic(r):
             return AnswerResult(NOT_IN_BOOK, [], False, r.hits, timings_ms={"retrieval": r.ms, "llm": 0.0})
         if self.llm is None:
-            raise LLMError("no LLM is configured (set GEMINI_API_KEY or GROQ_API_KEY in .env)")
+            raise LLMError("no LLM is configured (set GEMINI_API_KEY, GROQ_API_KEY or NVIDIA_API_KEY in .env)")
 
         resp = self.llm.complete_json(SYSTEM_PROMPT, build_user_prompt(r.question, r.hits, r.history))
         data = parse_llm_json(resp.text)

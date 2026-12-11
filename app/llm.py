@@ -1,6 +1,6 @@
-"""LLM clients. Gemini (default) or Groq, called over plain HTTPS with httpx.
+"""LLM clients. Gemini (default), Groq or NVIDIA NIM, called over plain HTTPS with httpx.
 
-Both are asked for a JSON reply at temperature 0. Rate limits (429), server
+All are asked for a JSON reply at temperature 0. Rate limits (429), server
 errors (5xx) and timeouts are retried with exponential backoff; anything else
 becomes an LLMError, which the API turns into a clear 503 message.
 """
@@ -8,16 +8,18 @@ becomes an LLMError, which the API turns into a clear 503 message.
 from __future__ import annotations
 
 import logging
+import re
 import time
 from dataclasses import dataclass
 from typing import Protocol
 
 import httpx
 
-from app.config import Settings
+from app.config import NIM_HOSTED_URL, Settings
 
 log = logging.getLogger(__name__)
 RETRY_STATUS = {429, 500, 502, 503, 504}
+THINK = re.compile(r"<think>.*?</think>", re.S)  # reasoning models may write their thinking inline
 
 
 class LLMError(RuntimeError):
@@ -74,7 +76,9 @@ def _error_message(r: httpx.Response) -> str:
     try:
         body = r.json()
         err = body.get("error", body)
-        return str(err.get("message", err) if isinstance(err, dict) else err)[:300]
+        if isinstance(err, dict):  # OpenAI/Gemini put it in "message", NVIDIA in "detail"
+            err = err.get("message") or err.get("detail") or err
+        return str(err)[:300]
     except (ValueError, AttributeError):
         return r.text[:300]
 
@@ -113,6 +117,31 @@ class GeminiClient:
         )
 
 
+def _openai_chat(
+    url: str, api_key: str, body: dict, *, provider: str, model: str, timeout: float, retries: int
+) -> LLMResponse:
+    """POST to an OpenAI-compatible /chat/completions endpoint and read the answer text."""
+    headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
+    t0 = time.perf_counter()
+    data = _post_with_retries(url, json=body, headers=headers, timeout=timeout, retries=retries)
+    try:
+        choice = data["choices"][0]
+        text = choice["message"].get("content") or ""  # reasoning, if any, is in reasoning_content
+    except (KeyError, IndexError, TypeError, AttributeError) as exc:
+        raise LLMError(f"{provider} returned an unexpected reply") from exc
+    text = THINK.sub("", text).strip()
+    if not text and choice.get("finish_reason") == "length":
+        raise LLMError(f"{provider} used up its token limit before writing the answer")
+    usage = data.get("usage") or {}
+    return LLMResponse(
+        text=text,
+        model=model,
+        input_tokens=usage.get("prompt_tokens", 0),
+        output_tokens=usage.get("completion_tokens", 0),
+        latency_ms=(time.perf_counter() - t0) * 1000,
+    )
+
+
 class GroqClient:
     """Groq's OpenAI-compatible chat completions endpoint."""
 
@@ -127,25 +156,53 @@ class GroqClient:
             "response_format": {"type": "json_object"},
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
         }
-        t0 = time.perf_counter()
-        data = _post_with_retries(
+        return _openai_chat(
             "https://api.groq.com/openai/v1/chat/completions",
-            json=body,
-            headers={"Authorization": f"Bearer {self.api_key}"},
+            self.api_key,
+            body,
+            provider="Groq",
+            model=self.model,
             timeout=self.timeout,
             retries=self.retries,
         )
-        try:
-            text = data["choices"][0]["message"]["content"] or ""
-        except (KeyError, IndexError) as exc:
-            raise LLMError("Groq returned an unexpected reply") from exc
-        usage = data.get("usage", {})
-        return LLMResponse(
-            text=text,
+
+
+class NIMClient:
+    """NVIDIA NIM: the hosted API catalog (build.nvidia.com) or a self-hosted NIM container.
+    Both speak the OpenAI chat completions format.
+
+    * No JSON mode is requested: the hosted models do not document `response_format`.
+      The prompt asks for JSON only and the pipeline extracts it from the reply.
+    * Thinking is switched off (`enable_thinking: false`, honoured by the Nemotron models),
+      so the reply is the answer only and comes back fast. Models that reason anyway return
+      it in `reasoning_content` or in <think> tags, and both are ignored.
+    """
+
+    MAX_TOKENS = 4096  # a JSON answer needs well under 1,000; the rest is room for a model that reasons
+
+    def __init__(
+        self, api_key: str, model: str, base_url: str = NIM_HOSTED_URL, timeout: float = 60, retries: int = 3
+    ):
+        self.api_key, self.model, self.timeout, self.retries = api_key, model, timeout, retries
+        self.url = f"{base_url.rstrip('/')}/chat/completions"
+        self.name = f"nim/{model}"
+
+    def complete_json(self, system: str, user: str) -> LLMResponse:
+        body = {
+            "model": self.model,
+            "temperature": 0.0,
+            "max_tokens": self.MAX_TOKENS,
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+            "chat_template_kwargs": {"enable_thinking": False},
+        }
+        return _openai_chat(
+            self.url,
+            self.api_key,
+            body,
+            provider="NVIDIA NIM",
             model=self.model,
-            input_tokens=usage.get("prompt_tokens", 0),
-            output_tokens=usage.get("completion_tokens", 0),
-            latency_ms=(time.perf_counter() - t0) * 1000,
+            timeout=self.timeout,
+            retries=self.retries,
         )
 
 
@@ -161,4 +218,15 @@ def make_llm(settings: Settings) -> LLMClient:
         if not settings.groq_api_key:
             raise LLMError("GROQ_API_KEY is not set (copy .env.example to .env and add a key)")
         return GroqClient(settings.groq_api_key, settings.groq_model, settings.llm_timeout_s, settings.llm_max_retries)
-    raise LLMError(f"unknown LLM_PROVIDER '{provider}' (use gemini or groq)")
+    if provider in ("nim", "nvidia"):
+        # a self-hosted NIM (NIM_BASE_URL changed) may run without a key; the hosted catalog needs one
+        if not settings.nvidia_api_key and settings.nim_base_url.rstrip("/") == NIM_HOSTED_URL:
+            raise LLMError("NVIDIA_API_KEY is not set (get a key at build.nvidia.com and add it to .env)")
+        return NIMClient(
+            settings.nvidia_api_key,
+            settings.nim_model,
+            settings.nim_base_url,
+            settings.llm_timeout_s,
+            settings.llm_max_retries,
+        )
+    raise LLMError(f"unknown LLM_PROVIDER '{provider}' (use gemini, groq or nim)")

@@ -63,7 +63,7 @@ POST /ask {"question": "Loan tree: income above 40k, debt ratio 0.5. Approve?"}
    best similarity < 0.50 and nothing named? ──yes──► "I don't know..." , sources []
         │ no                                          (no LLM call)
         ▼  app/prompts.py: rules + passages [S1]..[S6] (+ last turns if session_id)
-        ▼  app/llm.py: Gemini or Groq, temperature 0, JSON reply
+        ▼  app/llm.py: Gemini, Groq or NVIDIA NIM, temperature 0, JSON reply
    {"answerable": true,
     "answer": "No, reject. Income above 40k → yes → debt ratio above 0.45? 0.5 → yes → Reject (Figure 7.1.1, page 33).",
     "calculation": null,
@@ -97,7 +97,7 @@ says why, `/ask` returns 503.
 | `app/store.py` | embeddings, FAISS, BM25, hybrid search |
 | `app/indexing.py` | build / load the index |
 | `app/prompts.py` | system prompt and passage formatting |
-| `app/llm.py` | Gemini and Groq clients with retries |
+| `app/llm.py` | Gemini, Groq and NVIDIA NIM clients with retries |
 | `app/calculator.py` | safe arithmetic + working |
 | `app/pipeline.py` | retrieve → gate → LLM → calculator → sources |
 | `app/main.py` | FastAPI routes, errors, startup |

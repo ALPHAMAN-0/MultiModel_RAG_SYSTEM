@@ -9,6 +9,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parent.parent
+NIM_HOSTED_URL = "https://integrate.api.nvidia.com/v1"
 load_dotenv(ROOT / ".env")
 
 
@@ -39,6 +40,10 @@ class Settings:
     gemini_model: str = field(default_factory=lambda: _env("GEMINI_MODEL", "gemini-2.5-flash"))
     groq_api_key: str = field(default_factory=lambda: _env("GROQ_API_KEY"))
     groq_model: str = field(default_factory=lambda: _env("GROQ_MODEL", "llama-3.3-70b-versatile"))
+    # NVIDIA NIM: the hosted API catalog (build.nvidia.com), or a self-hosted NIM via NIM_BASE_URL
+    nvidia_api_key: str = field(default_factory=lambda: _env("NVIDIA_API_KEY"))
+    nim_model: str = field(default_factory=lambda: _env("NIM_MODEL", "nvidia/nemotron-3-ultra-550b-a55b"))
+    nim_base_url: str = field(default_factory=lambda: _env("NIM_BASE_URL", NIM_HOSTED_URL))
     llm_timeout_s: float = field(default_factory=lambda: float(_env("LLM_TIMEOUT_S", "60")))
     llm_max_retries: int = field(default_factory=lambda: int(_env("LLM_MAX_RETRIES", "3")))
     # price per 1M tokens, used only for the cost estimate (free tiers cost $0)

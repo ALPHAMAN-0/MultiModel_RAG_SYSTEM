@@ -30,7 +30,7 @@ GROUPS = [
     ("Evaluation: 35 test questions and the grader (`eval/`)", ["eval/run_eval.py", "eval/questions.json"]),
     ("Unit tests (`tests/`)", [
         "pyproject.toml", "tests/conftest.py", "tests/test_api.py", "tests/test_calculator.py",
-        "tests/test_chunker.py", "tests/test_history.py",
+        "tests/test_chunker.py", "tests/test_history.py", "tests/test_llm.py",
     ]),
 ]
 # installed by the notebook; numpy, pydantic and uvicorn are left to Kaggle's own versions
@@ -89,11 +89,13 @@ a client would.
    (67 MB) and call the LLM.
 2. **Add the book:** right-hand panel, *Add Input*, *Upload*, drop `Machine_Learning_Essentials.pdf`
    and create the dataset (keep it private). The notebook finds the PDF anywhere under `/kaggle/input`.
-3. **Add your LLM key:** menu *Add-ons*, *Secrets*, *Add secret*: label `GEMINI_API_KEY`, value
-   your free key from https://aistudio.google.com/apikey, and tick it so this notebook can read it.
-   A Groq key works too: label `GROQ_API_KEY`, from https://console.groq.com/keys.
-4. ***Run All***. No GPU needed (CPU is enough). It takes about 5 minutes, most of it waiting
-   between questions to stay inside the free-tier rate limit.
+3. **Add your LLM key:** menu *Add-ons*, *Secrets*, *Add secret*, and tick the secret so this
+   notebook can read it. Use one of these labels (all three have a free plan):
+   * `NVIDIA_API_KEY`: NVIDIA NIM, key from https://build.nvidia.com (starts with `nvapi-`)
+   * `GEMINI_API_KEY`: Google Gemini, key from https://aistudio.google.com/apikey
+   * `GROQ_API_KEY`: Groq, key from https://console.groq.com/keys
+4. ***Run All***. No GPU needed (CPU is enough). It takes 3 to 5 minutes, partly waiting between
+   questions to stay inside the free-tier rate limit.
 
 Without a key, steps 1 to 8 still run (parsing, index, unit tests, search, retrieval check); the
 question cells then say why they cannot answer.
@@ -151,7 +153,10 @@ if not os.environ.get("PDF_PATH"):
     os.environ["PDF_PATH"] = (named or pdfs)[0]
 print("book:", os.environ["PDF_PATH"])
 
-# --- the LLM key, read from Kaggle Secrets (Add-ons -> Secrets); never printed ---
+# --- the LLM: its key is read from Kaggle Secrets (Add-ons -> Secrets) and never printed ---
+LLM_PROVIDER = ""  # "nim", "gemini" or "groq"; empty = the first of these whose key you added
+KEYS = {"nim": "NVIDIA_API_KEY", "gemini": "GEMINI_API_KEY", "groq": "GROQ_API_KEY"}
+
 def kaggle_secret(name):
     try:
         from kaggle_secrets import UserSecretsClient
@@ -159,20 +164,20 @@ def kaggle_secret(name):
     except Exception:  # not on Kaggle, or this secret is not added / not attached
         return ""
 
-for name in ["GEMINI_API_KEY", "GROQ_API_KEY"]:
+for name in KEYS.values():
     if not os.environ.get(name):
         value = kaggle_secret(name)
         if value:
             os.environ[name] = value
-if not os.environ.get("LLM_PROVIDER"):
-    only_groq = os.environ.get("GROQ_API_KEY") and not os.environ.get("GEMINI_API_KEY")
-    os.environ["LLM_PROVIDER"] = "groq" if only_groq else "gemini"
-# os.environ["GEMINI_MODEL"] = "gemini-2.5-flash"   # set another model here if Google retires this one
+first_with_key = next((p for p, k in KEYS.items() if os.environ.get(k)), "gemini")
+os.environ["LLM_PROVIDER"] = LLM_PROVIDER or os.environ.get("LLM_PROVIDER") or first_with_key
+# os.environ["NIM_MODEL"] = "nvidia/nemotron-3-ultra-550b-a55b"   # any chat model listed on build.nvidia.com
+# os.environ["GEMINI_MODEL"] = "gemini-2.5-flash"                 # if Google retires this one
 
 # the embedding model goes to /tmp, so 67 MB are not saved with the notebook's output
 os.environ.setdefault("EMBED_CACHE", "/tmp/fastembed_cache")
 
-key_name = "GROQ_API_KEY" if os.environ["LLM_PROVIDER"] == "groq" else "GEMINI_API_KEY"
+key_name = KEYS.get(os.environ["LLM_PROVIDER"], "GEMINI_API_KEY")
 HAS_KEY = bool(os.environ.get(key_name))
 print("LLM:", os.environ["LLM_PROVIDER"], "| key found" if HAS_KEY else
       f"| NO KEY: add {key_name} in Add-ons -> Secrets, or the questions cannot be answered")
@@ -265,8 +270,8 @@ except LLMError as exc:
 
 pipeline = RAGPipeline(store, llm, settings, ChatHistory(settings.history_db), Metrics())
 
-# Gemini's free tier allows only a few requests a minute, so ask() waits between questions.
-PAUSE_S = 12 if settings.llm_provider == "gemini" else 3
+# Free tiers limit requests per minute (Gemini about 10, NVIDIA NIM about 40): ask() waits in between.
+PAUSE_S = {"gemini": 12, "nim": 2}.get(settings.llm_provider, 3)
 _last_llm_call = 0.0
 
 
@@ -435,9 +440,9 @@ def build() -> dict:
         md("## 12. Your own question\n\nChange the text and run the cell."),
         code('ask("What does the k-means++ initialisation do?")'),
         md("## 13. Optional: the full evaluation (all 35 test questions through the LLM)\n\n"
-           "About 35 LLM calls, roughly 8 minutes on the Gemini free tier. Writes `eval/results.json` and "
-           "`eval/results.md` (download them from the *Output* panel). If Gemini says the daily quota is "
-           "used up, try again tomorrow or use a Groq key."),
+           "About 35 LLM calls: roughly 8 minutes on the Gemini free tier, less with NVIDIA NIM or Groq. "
+           "Writes `eval/results.json` and `eval/results.md` (download them from the *Output* panel). If the "
+           "provider says the quota is used up, try again later or add another provider's key."),
         code(FULL_EVAL_CELL),
     ]
     for i, cell in enumerate(cells):  # nbformat 4.5 requires a unique id per cell

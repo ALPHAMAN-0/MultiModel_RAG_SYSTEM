@@ -6,7 +6,7 @@ section, page, table or figure it used, does calculations in Python, and says
 "I don't know" when the book has no answer.
 
 Built with Python 3.13, FastAPI, PyMuPDF, FAISS, local embeddings (bge-small) and an LLM
-(Gemini by default, Groq as an alternative; both have free plans).
+(Gemini by default; Groq or NVIDIA NIM as alternatives; all three have free plans).
 
 ```
 POST /ask   {"question": "Loan tree: income above 40k, debt ratio 0.5. Approve?"}
@@ -25,7 +25,7 @@ python3.13 -m venv .venv && source .venv/bin/activate     # Python 3.11-3.13
 pip install -r requirements.txt
 
 cp /path/to/Machine_Learning_Essentials.pdf data/
-cp .env.example .env            # then put your key in GEMINI_API_KEY (or use Groq, see .env.example)
+cp .env.example .env            # then put your key in GEMINI_API_KEY (or Groq / NVIDIA NIM, see .env.example)
 
 python -m scripts.build_index   # ~30 s the first time (downloads the 67 MB embedding model)
 uvicorn app.main:app --port 8000
@@ -57,8 +57,8 @@ questions of every kind, follow-ups, and the API through FastAPI's `TestClient`.
 project files itself, so it needs no access to this repository.
 
 1. On Kaggle: *Create*, *New Notebook*, *File*, *Import Notebook*, and upload `notebooks/kaggle_test.ipynb`.
-2. Turn *Internet* on, add the PDF with *Add Input*, *Upload*, and add `GEMINI_API_KEY` (or
-   `GROQ_API_KEY`) under *Add-ons*, *Secrets*.
+2. Turn *Internet* on, add the PDF with *Add Input*, *Upload*, and add `GEMINI_API_KEY`,
+   `NVIDIA_API_KEY` or `GROQ_API_KEY` under *Add-ons*, *Secrets*.
 3. *Run All* (about 5 minutes, CPU only).
 
 After changing the code, run `python -m scripts.make_kaggle_notebook` to rebuild the notebook.
@@ -204,6 +204,14 @@ Working (arithmetic done in Python, not by the LLM):
 Gemini 2.5 Flash through its REST API (free plan), temperature 0, JSON output. Groq
 (Llama 3.3 70B) works too: set `LLM_PROVIDER=groq`. If a model name is retired, set
 `GEMINI_MODEL` / `GROQ_MODEL` in `.env`. Calls are retried on 429, 5xx and timeouts.
+
+**NVIDIA NIM:** set `LLM_PROVIDER=nim` and `NVIDIA_API_KEY` (free key from build.nvidia.com,
+about 40 requests a minute). The default model is `nvidia/nemotron-3-ultra-550b-a55b`; any chat
+model of the catalog works through `NIM_MODEL`, and `NIM_BASE_URL` points to a self-hosted NIM
+instead. Thinking is switched off (`enable_thinking: false`) so the reply is the answer only, and
+any reasoning a model returns anyway (`reasoning_content` or `<think>` tags) is ignored. JSON mode
+is not requested, because the hosted models do not document `response_format`; the prompt asks
+for JSON and the pipeline extracts it from the reply.
 
 ### Bonus parts
 
