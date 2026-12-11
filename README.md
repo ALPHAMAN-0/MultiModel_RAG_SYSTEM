@@ -49,6 +49,20 @@ docker compose up --build       # http://localhost:8000
 
 The image already holds the embedding model, so the container needs internet only for the LLM.
 
+### Kaggle (nothing to install)
+
+`notebooks/kaggle_test.ipynb` runs and tests the whole project in one notebook: unit tests, index
+build, a look at a parsed table, figure and the equations, search, the retrieval check, example
+questions of every kind, follow-ups, and the API through FastAPI's `TestClient`. It writes the
+project files itself, so it needs no access to this repository.
+
+1. On Kaggle: *Create*, *New Notebook*, *File*, *Import Notebook*, and upload `notebooks/kaggle_test.ipynb`.
+2. Turn *Internet* on, add the PDF with *Add Input*, *Upload*, and add `GEMINI_API_KEY` (or
+   `GROQ_API_KEY`) under *Add-ons*, *Secrets*.
+3. *Run All* (about 5 minutes, CPU only).
+
+After changing the code, run `python -m scripts.make_kaggle_notebook` to rebuild the notebook.
+
 ### Tests and evaluation
 
 ```bash
