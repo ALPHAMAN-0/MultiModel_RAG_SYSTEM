@@ -13,7 +13,7 @@
 * **Claude's vision** (inside Claude Code) to write the 18 figure descriptions in
   `data/figure_descriptions.json`, by looking at the PNGs rendered from the PDF.
   `scripts/describe_figures.py` does the same with Gemini's vision model, using the same prompt.
-* **Gemini 2.5 Flash** (or Groq Llama 3.3 70B) is the LLM the chatbot itself uses to answer.
+* **Gemini 2.5 Flash**, Groq Llama 3.3 70B or **NVIDIA NIM** (`nvidia/nemotron-3-ultra-550b-a55b`) is the LLM the chatbot itself uses to answer. The evaluation in TEST_REPORT.md was run with NVIDIA NIM.
 
 ## What the AI wrote
 

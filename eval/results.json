@@ -1,1 +1,1460 @@
-{}
+{
+  "summary": {
+    "text": {
+      "questions": 7,
+      "answer_ok": 7,
+      "source_ok": 7
+    },
+    "table": {
+      "questions": 7,
+      "answer_ok": 7,
+      "source_ok": 7
+    },
+    "figure": {
+      "questions": 7,
+      "answer_ok": 7,
+      "source_ok": 7
+    },
+    "calculation": {
+      "questions": 7,
+      "answer_ok": 6,
+      "source_ok": 7
+    },
+    "not_in_book": {
+      "questions": 7,
+      "answer_ok": 7,
+      "source_ok": 7
+    },
+    "total": {
+      "questions": 35,
+      "answer_ok": 34,
+      "source_ok": 35
+    }
+  },
+  "results": [
+    {
+      "id": "T1",
+      "category": "text",
+      "question": "What is the difference between a parameter and a hyperparameter?",
+      "expected_answer": "A parameter is learned automatically from the training data (e.g. weights of a linear model, split points of a tree). A hyperparameter is chosen by the practitioner before training (e.g. number of neighbours, tree depth, penalty strength) and is chosen on validation data, never on test data. (1.6, p. 8)",
+      "answer": "A parameter is an internal setting of a model whose value is learned automatically from the training data (e.g., weights of a linear model or split points of a decision tree). A hyperparameter is a setting chosen by the practitioner before training begins that controls the learning process or the flexibility of the model (e.g., number of neighbours, tree depth, penalty strength). Hyperparameters are chosen by comparing performance on held-out validation data, never on the final test data.",
+      "sources": [
+        {
+          "section": "1.6 Parameters and Hyperparameters",
+          "page": 8,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "retrieved_pages": [
+        8,
+        26,
+        35,
+        13,
+        7,
+        18
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": true,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 4.96,
+      "timings_ms": {
+        "retrieval": 12.8,
+        "llm": 4527.0,
+        "total": 4540.2
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 1931,
+        "output_tokens": 119,
+        "cost_usd": 0.000877
+      }
+    },
+    {
+      "id": "T2",
+      "category": "text",
+      "question": "What is data leakage, and what classic example does the book give?",
+      "expected_answer": "Information that would not be available at prediction time, or information from the evaluation data, finds its way into training, making the model look better than it is. Classic example: computing feature averages for scaling on the full dataset before splitting. (Definition 5.1.2, p. 24)",
+      "answer": "Data leakage occurs when information that would not be available at prediction time, or information from the evaluation data, finds its way into training, making a model appear far better than it really is. A classic example is calculating feature averages for scaling on the full dataset before splitting it.",
+      "sources": [
+        {
+          "section": "5.1 Splitting the Data",
+          "page": 24,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "retrieved_pages": [
+        24,
+        24,
+        2,
+        14,
+        7,
+        2
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": true,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 2.36,
+      "timings_ms": {
+        "retrieval": 16.8,
+        "llm": 2346.4,
+        "total": 2363.5
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 1750,
+        "output_tokens": 81,
+        "cost_usd": 0.000727
+      }
+    },
+    {
+      "id": "T3",
+      "category": "text",
+      "question": "What does the kernel trick let a support vector machine do?",
+      "expected_answer": "It lets an algorithm that relies only on dot products work in a richer, transformed feature space without ever computing the transformation explicitly, allowing curved decision boundaries at modest cost. (Definition 7.3.2, p. 36)",
+      "answer": "The kernel trick lets an SVM work in a richer, transformed feature space without ever computing the transformation explicitly, allowing curved decision boundaries at modest cost.",
+      "sources": [
+        {
+          "section": "7.3 Support Vector Machines",
+          "page": 36,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "retrieved_pages": [
+        36,
+        36,
+        36,
+        35,
+        37,
+        36
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": true,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 1.24,
+      "timings_ms": {
+        "retrieval": 16.5,
+        "llm": 1220.3,
+        "total": 1236.9
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 2228,
+        "output_tokens": 55,
+        "cost_usd": 0.000806
+      }
+    },
+    {
+      "id": "T4",
+      "category": "text",
+      "question": "Why is Naive Bayes usually poorly calibrated?",
+      "expected_answer": "Because it treats correlated clues as independent evidence, it tends to be overconfident (it ranks well but its probabilities are poorly calibrated). (6.2, p. 31)",
+      "answer": "Naïve Bayes is usually poorly calibrated because it treats correlated clues as independent evidence, which makes it overconfident. The book states that probability calibration is the agreement between a model's stated probabilities and actual outcome frequencies, and Naïve Bayes tends to be overconfident due to the naïve independence assumption.",
+      "sources": [
+        {
+          "section": "6.2 Naïve Bayes",
+          "page": 31,
+          "type": "text",
+          "label": ""
+        },
+        {
+          "section": "6.2 Naïve Bayes",
+          "page": 30,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "retrieved_pages": [
+        31,
+        31,
+        30,
+        29,
+        21,
+        32
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": true,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 5.15,
+      "timings_ms": {
+        "retrieval": 19.8,
+        "llm": 5129.6,
+        "total": 5149.5
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 1752,
+        "output_tokens": 92,
+        "cost_usd": 0.000756
+      }
+    },
+    {
+      "id": "T5",
+      "category": "text",
+      "question": "What does the k-means++ initialisation do?",
+      "expected_answer": "It spreads the starting centroids apart, which greatly reduces the risk of k-means settling in a poor local optimum. (9.1, p. 43)",
+      "answer": "The k-means++ initialisation spreads the starting centroids apart and greatly reduces the risk of settling at a local optimum.",
+      "sources": [
+        {
+          "section": "9.1 Clustering",
+          "page": 43,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "retrieved_pages": [
+        43,
+        40,
+        46,
+        46,
+        43,
+        46
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": true,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 1.25,
+      "timings_ms": {
+        "retrieval": 41.0,
+        "llm": 1213.7,
+        "total": 1254.8
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 1791,
+        "output_tokens": 51,
+        "cost_usd": 0.000665
+      }
+    },
+    {
+      "id": "T6",
+      "category": "text",
+      "question": "Why do neural networks have convex objective functions?",
+      "expected_answer": "False premise: they do not. The book says linear regression, logistic regression and SVMs have convex objectives; neural networks do not. (Definition 2.3.1, p. 12)",
+      "answer": "The book states the opposite: neural networks do not have convex objectives. Linear regression, logistic regression, and support vector machines have convex objectives, but neural networks do not (Definition 2.3.1, page 12).",
+      "sources": [
+        {
+          "section": "2.3 Optimisation",
+          "page": 12,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "retrieved_pages": [
+        12,
+        38,
+        42,
+        14,
+        4,
+        39
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": true,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 7.34,
+      "timings_ms": {
+        "retrieval": 21.8,
+        "llm": 7320.0,
+        "total": 7342.0
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 2009,
+        "output_tokens": 74,
+        "cost_usd": 0.000788
+      }
+    },
+    {
+      "id": "T7",
+      "category": "text",
+      "question": "Why does lasso keep every feature with a small non-zero weight?",
+      "expected_answer": "False premise: lasso tends to drive many weights to exactly zero, so it performs automatic feature selection. (3.5, p. 18; Table 3.5.1)",
+      "answer": "The book does not say that lasso keeps every feature with a small non-zero weight. Instead, it states that lasso tends to drive many weights to exactly zero, performing automatic feature selection and producing simpler, more interpretable models (Section 3.5, page 18). Table 3.5.1 also shows that lasso sets weights exactly to zero, while ridge does not.",
+      "sources": [
+        {
+          "section": "3.5 Regularisation",
+          "page": 18,
+          "type": "table",
+          "label": "Table 3.5.1"
+        },
+        {
+          "section": "3.5 Regularisation",
+          "page": 18,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "retrieved_pages": [
+        19,
+        18,
+        18,
+        18,
+        15,
+        19
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": true,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 3.02,
+      "timings_ms": {
+        "retrieval": 16.8,
+        "llm": 3005.9,
+        "total": 3022.8
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 1782,
+        "output_tokens": 111,
+        "cost_usd": 0.000812
+      }
+    },
+    {
+      "id": "TB1",
+      "category": "table",
+      "question": "Which algorithms are slow to scale to big data?",
+      "expected_answer": "k-nearest neighbours and kernel SVM (Table A.1.1, p. 47).",
+      "answer": "k-nearest neighbours and Kernel SVM are slow to scale to big data.",
+      "sources": [
+        {
+          "section": "A.1 Algorithm Selection Guide",
+          "page": 47,
+          "type": "table",
+          "label": "Table A.1.1"
+        }
+      ],
+      "retrieved_pages": [
+        47,
+        46,
+        7,
+        24,
+        5,
+        2
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": true,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 3.52,
+      "timings_ms": {
+        "retrieval": 16.0,
+        "llm": 3501.6,
+        "total": 3517.9
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 2000,
+        "output_tokens": 41,
+        "cost_usd": 0.000702
+      }
+    },
+    {
+      "id": "TB2",
+      "category": "table",
+      "question": "Does ridge regression set weights to exactly zero?",
+      "expected_answer": "No. Ridge shrinks weights towards zero but rarely sets any exactly to zero; only lasso does (Table 3.5.1, p. 18).",
+      "answer": "No, ridge regression does not set weights exactly to zero. The book states that ridge regression shrinks all weights smoothly towards zero but rarely sets any weight exactly to zero, while lasso regression is the one that tends to drive many weights to exactly zero.",
+      "sources": [
+        {
+          "section": "3.5 Regularisation",
+          "page": 18,
+          "type": "table",
+          "label": "Table 3.5.1"
+        },
+        {
+          "section": "3.5 Regularisation",
+          "page": 17,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "retrieved_pages": [
+        18,
+        18,
+        17,
+        19,
+        18,
+        19
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": true,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 2.19,
+      "timings_ms": {
+        "retrieval": 19.2,
+        "llm": 2165.5,
+        "total": 2184.9
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 1640,
+        "output_tokens": 81,
+        "cost_usd": 0.000694
+      }
+    },
+    {
+      "id": "TB3",
+      "category": "table",
+      "question": "What base learners do gradient boosting and bagging typically use?",
+      "expected_answer": "Bagging / random forest typically uses deep trees; gradient boosting uses shallow trees (Table 7.2.1, p. 35).",
+      "answer": "Gradient boosting typically uses shallow trees, while bagging (including random forests) typically uses deep trees. This is shown in Table 7.2.1 on page 35.",
+      "sources": [
+        {
+          "section": "7.2 Ensemble Methods",
+          "page": 35,
+          "type": "table",
+          "label": "Table 7.2.1"
+        }
+      ],
+      "retrieved_pages": [
+        35,
+        35,
+        34,
+        13,
+        13,
+        37
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": true,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 2.11,
+      "timings_ms": {
+        "retrieval": 18.6,
+        "llm": 2087.2,
+        "total": 2106.0
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 2076,
+        "output_tokens": 63,
+        "cost_usd": 0.00078
+      }
+    },
+    {
+      "id": "TB4",
+      "category": "table",
+      "question": "Which activation function has an output range of -1 to 1?",
+      "expected_answer": "tanh (Table 8.2.1, p. 40).",
+      "answer": "The tanh activation function has an output range of -1 to 1. This is shown in Table 8.2.1 on page 40.",
+      "sources": [
+        {
+          "section": "8.2 Activation Functions",
+          "page": 40,
+          "type": "table",
+          "label": "Table 8.2.1"
+        }
+      ],
+      "retrieved_pages": [
+        40,
+        39,
+        39,
+        39,
+        38,
+        40
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": true,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 1.66,
+      "timings_ms": {
+        "retrieval": 17.5,
+        "llm": 1643.1,
+        "total": 1660.8
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 2631,
+        "output_tokens": 59,
+        "cost_usd": 0.000937
+      }
+    },
+    {
+      "id": "TB5",
+      "category": "table",
+      "question": "If training error is low but validation error is high, what is the diagnosis and what remedies does the book list?",
+      "expected_answer": "Overfitting (high variance). Remedies: more data, regularisation, simpler model, early stopping, augmentation (Table 5.5.1, p. 28).",
+      "answer": "The diagnosis is overfitting (high variance). The remedies listed are: more data, regularisation, simpler model, early stopping, and augmentation.",
+      "sources": [
+        {
+          "section": "5.5 Diagnosing Problems",
+          "page": 28,
+          "type": "table",
+          "label": "Table 5.5.1"
+        }
+      ],
+      "retrieved_pages": [
+        28,
+        27,
+        48,
+        47,
+        27,
+        18
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": true,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 2.35,
+      "timings_ms": {
+        "retrieval": 30.6,
+        "llm": 2322.0,
+        "total": 2352.7
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 2663,
+        "output_tokens": 56,
+        "cost_usd": 0.000939
+      }
+    },
+    {
+      "id": "TB6",
+      "category": "table",
+      "question": "Which distance measure is typically used for documents and word embeddings?",
+      "expected_answer": "Cosine distance (Table 6.1.1, p. 30).",
+      "answer": "Cosine distance is typically used for documents, word embeddings, and image embeddings.",
+      "sources": [
+        {
+          "section": "6.1 k-Nearest Neighbours",
+          "page": 30,
+          "type": "table",
+          "label": "Table 6.1.1"
+        },
+        {
+          "section": "6.1 k-Nearest Neighbours",
+          "page": 30,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "retrieved_pages": [
+        30,
+        30,
+        10,
+        32,
+        5,
+        6
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": true,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 1.28,
+      "timings_ms": {
+        "retrieval": 19.4,
+        "llm": 1264.4,
+        "total": 1284.1
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 2216,
+        "output_tokens": 48,
+        "cost_usd": 0.000785
+      }
+    },
+    {
+      "id": "TB7",
+      "category": "table",
+      "question": "In the toy housing dataset, what is the area, age and price of house 3?",
+      "expected_answer": "House 3: 65 m², 1 bedroom, 32 years old, 2.1 km from the centre, price 190 ($1000), i.e. $190,000 (Table 1.2.1, p. 6).",
+      "answer": "House 3 has an area of 65 m², an age of 32 years, and a price of $190,000. These values come directly from Table 1.2.1 on page 6.",
+      "sources": [
+        {
+          "section": "1.2 Data, Features and Targets",
+          "page": 6,
+          "type": "table",
+          "label": "Table 1.2.1"
+        }
+      ],
+      "retrieved_pages": [
+        6,
+        16,
+        19,
+        5,
+        10,
+        40
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": true,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 1.91,
+      "timings_ms": {
+        "retrieval": 22.4,
+        "llm": 1881.4,
+        "total": 1904.0
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 2235,
+        "output_tokens": 77,
+        "cost_usd": 0.000863
+      }
+    },
+    {
+      "id": "F1",
+      "category": "figure",
+      "question": "Loan tree: income above 40k, debt ratio 0.5. Approve?",
+      "expected_answer": "No, reject. Income above 40k -> yes -> 'Debt ratio above 0.45?' -> 0.5 is above 0.45 -> yes -> Reject (Figure 7.1.1, p. 33).",
+      "answer": "Reject. The tree in Figure 7.1.1 (page 33) routes an applicant with income above 40k to the \"Debt ratio above 0.45?\" node; since 0.5 is above 0.45, the \"yes\" branch is taken, leading to the leaf \"Reject\".",
+      "sources": [
+        {
+          "section": "7.1 Decision Trees",
+          "page": 33,
+          "type": "figure",
+          "label": "Figure 7.1.1"
+        }
+      ],
+      "retrieved_pages": [
+        33,
+        33,
+        21,
+        30,
+        34,
+        34
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": true,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 3.67,
+      "timings_ms": {
+        "retrieval": 24.1,
+        "llm": 3644.7,
+        "total": 3668.9
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 2339,
+        "output_tokens": 102,
+        "cost_usd": 0.000957
+      }
+    },
+    {
+      "id": "F2",
+      "category": "figure",
+      "question": "In the loan approval tree, what happens to an applicant whose income is not above 40k but who has a guarantor?",
+      "expected_answer": "Approve: income above 40k -> no -> 'Has guarantor?' -> yes -> Approve (Figure 7.1.1, p. 33).",
+      "answer": "The applicant is approved. The tree's left branch (Income above 40k = no) leads to the question \"Has guarantor?\"; the \"yes\" branch from that node goes to the leaf \"Approve\".",
+      "sources": [
+        {
+          "section": "7.1 Decision Trees",
+          "page": 33,
+          "type": "figure",
+          "label": "Figure 7.1.1"
+        }
+      ],
+      "retrieved_pages": [
+        33,
+        30,
+        34,
+        21,
+        33,
+        19
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": true,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 2.45,
+      "timings_ms": {
+        "retrieval": 20.6,
+        "llm": 2432.5,
+        "total": 2453.3
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 1948,
+        "output_tokens": 76,
+        "cost_usd": 0.000774
+      }
+    },
+    {
+      "id": "F3",
+      "category": "figure",
+      "question": "In the ROC curve figure, which classifier has the higher AUC, and what are the two AUC values?",
+      "expected_answer": "k-NN (k=15) with AUC = 0.95, versus logistic regression with AUC = 0.86 (Figure 5.3.1, p. 27).",
+      "answer": "The k-NN (k=15) classifier has the higher AUC. The AUC values are 0.95 for k-NN (k=15) and 0.86 for logistic regression.",
+      "sources": [
+        {
+          "section": "5.3 Measuring Classification Performance",
+          "page": 27,
+          "type": "figure",
+          "label": "Figure 5.3.1"
+        }
+      ],
+      "retrieved_pages": [
+        26,
+        27,
+        28,
+        34,
+        27,
+        20
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": true,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 1.9,
+      "timings_ms": {
+        "retrieval": 25.4,
+        "llm": 1875.7,
+        "total": 1901.4
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 2413,
+        "output_tokens": 71,
+        "cost_usd": 0.000901
+      }
+    },
+    {
+      "id": "F4",
+      "category": "figure",
+      "question": "What is the equation of the least-squares line fitted in Figure 3.2.1?",
+      "expected_answer": "y-hat = 1.91x + 3.43 (only printed in the figure's legend; Figure 3.2.1, p. 16).",
+      "answer": "The equation of the least-squares line fitted in Figure 3.2.1 is ŷ = 1.91x + 3.43.",
+      "sources": [
+        {
+          "section": "3.2 Fitting by Least Squares",
+          "page": 16,
+          "type": "figure",
+          "label": "Figure 3.2.1"
+        }
+      ],
+      "retrieved_pages": [
+        16,
+        15,
+        17,
+        18,
+        16,
+        15
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": true,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 1.13,
+      "timings_ms": {
+        "retrieval": 21.0,
+        "llm": 1105.6,
+        "total": 1126.7
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 3040,
+        "output_tokens": 60,
+        "cost_usd": 0.001062
+      }
+    },
+    {
+      "id": "F5",
+      "category": "figure",
+      "question": "How many units are in each hidden layer of the network in Figure 8.1.1, and how many parameters does it have?",
+      "expected_answer": "Two hidden layers of four units each (3 inputs, 2 outputs); 46 parameters including biases (Figure 8.1.1, p. 39).",
+      "answer": "The network in Figure 8.1.1 has two hidden layers, each with 4 units, and a total of 46 parameters (including biases).",
+      "sources": [
+        {
+          "section": "8.1 From Neurons to Networks",
+          "page": 39,
+          "type": "figure",
+          "label": "Figure 8.1.1"
+        }
+      ],
+      "retrieved_pages": [
+        39,
+        38,
+        40,
+        38,
+        40,
+        38
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": true,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 5.9,
+      "timings_ms": {
+        "retrieval": 22.7,
+        "llm": 5877.5,
+        "total": 5900.3
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 2156,
+        "output_tokens": 60,
+        "cost_usd": 0.000797
+      }
+    },
+    {
+      "id": "F6",
+      "category": "figure",
+      "question": "In the gradient descent figure, what happens when the learning rate is 0.6 instead of 0.1?",
+      "expected_answer": "With eta = 0.6 the steps zig-zag across the long, narrow valley; with 0.1 it converges smoothly to the minimum (Figure 2.3.1, p. 13).",
+      "answer": "With a learning rate of 0.6, gradient descent zig-zags across the long, narrow valley, overshooting to the opposite wall on each step so that the horizontal coordinate changes sign every iteration while the vertical coordinate shrinks quickly toward zero. With a learning rate of 0.1, the path converges smoothly without oscillation.",
+      "sources": [
+        {
+          "section": "2.3 Optimisation",
+          "page": 13,
+          "type": "figure",
+          "label": "Figure 2.3.1"
+        }
+      ],
+      "retrieved_pages": [
+        13,
+        13,
+        13,
+        14,
+        14,
+        12
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": true,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 2.72,
+      "timings_ms": {
+        "retrieval": 23.4,
+        "llm": 2701.0,
+        "total": 2724.6
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 2220,
+        "output_tokens": 93,
+        "cost_usd": 0.000898
+      }
+    },
+    {
+      "id": "F7",
+      "category": "figure",
+      "question": "In Figure 7.1.2, at what proportion of class 1 do the impurity measures peak, and what is the misclassification impurity there?",
+      "expected_answer": "They peak at p = 0.5, where entropy (and Gini x2) reach 1.0 and misclassification reaches 0.5 (Figure 7.1.2, p. 34).",
+      "answer": "All three impurity measures peak at a proportion of class 1 (p) of 0.5. At that point, the misclassification impurity is 0.5.",
+      "sources": [
+        {
+          "section": "7.1 Decision Trees",
+          "page": 34,
+          "type": "figure",
+          "label": "Figure 7.1.2"
+        }
+      ],
+      "retrieved_pages": [
+        34,
+        33,
+        12,
+        21,
+        29,
+        39
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": true,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 3.04,
+      "timings_ms": {
+        "retrieval": 26.5,
+        "llm": 3009.9,
+        "total": 3036.6
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 3663,
+        "output_tokens": 62,
+        "cost_usd": 0.001254
+      }
+    },
+    {
+      "id": "C1",
+      "category": "calculation",
+      "question": "House-price model: 70 m², 5 years old. Price?",
+      "expected_answer": "40 + 2.1 x 70 - 1.5 x 5 = 179.5 thousand dollars = $179,500 (worked example, 3.2, p. 16).",
+      "answer": "The model predicts 179.5 thousand dollars. I used the fitted model from Section 3.2 (page 16): price = 40 + 2.1 × area − 1.5 × age, with area = 70 m² and age = 5 years.\n\nWorking (arithmetic done in Python, not by the LLM):\n  Formula from the book: price = 40 + 2.1 × area − 1.5 × age\n  area_term = 2.1 × 70 = 147 thousand dollars\n  age_term = 1.5 × 5 = 7.5 thousand dollars\n  price = 40 + area_term − age_term = 179.5 thousand dollars",
+      "sources": [
+        {
+          "section": "3.2 Fitting by Least Squares",
+          "page": 16,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "retrieved_pages": [
+        19,
+        16,
+        6,
+        21,
+        40,
+        44
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": true,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 3.17,
+      "timings_ms": {
+        "retrieval": 18.8,
+        "llm": 3147.8,
+        "total": 3170.5
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 2125,
+        "output_tokens": 196,
+        "cost_usd": 0.001128
+      }
+    },
+    {
+      "id": "C2",
+      "category": "calculation",
+      "question": "In the medical test example, what fraction of positive results are true cases if the disease affects 10% of people instead of 1%?",
+      "expected_answer": "0.95 x 0.10 / (0.95 x 0.10 + 0.05 x 0.90) = 0.095 / 0.14 = about 0.68 (68%) (Bayes' theorem 2.2.1 and the medical test, p. 11).",
+      "answer": "Roughly 68% of positive results are true cases when the disease affects 10% of people.\n\nWorking (arithmetic done in Python, not by the LLM):\n  Formula from the book: PPV = (sensitivity × prevalence) / (sensitivity × prevalence + false_positive_rate × (1 − prevalence))\n  prevalence = 0.10 = 0.1\n  sensitivity = 0.95 = 0.95\n  false_positive_rate = 0.05 = 0.05\n  true_positives = sensitivity × prevalence = 0.095\n  false_positives = false_positive_rate × (1 − prevalence) = 0.045\n  total_positives = true_positives + false_positives = 0.14\n  ppv = true_positives / total_positives = 0.6786",
+      "sources": [
+        {
+          "section": "2.2 Probability and Uncertainty",
+          "page": 11,
+          "type": "text",
+          "label": ""
+        },
+        {
+          "section": "Chapter 2 Exercises",
+          "page": 14,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "retrieved_pages": [
+        11,
+        14,
+        26,
+        27,
+        25,
+        25
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": true,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 6.13,
+      "timings_ms": {
+        "retrieval": 25.8,
+        "llm": 6100.9,
+        "total": 6130.7
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 2159,
+        "output_tokens": 329,
+        "cost_usd": 0.00147
+      }
+    },
+    {
+      "id": "C3",
+      "category": "calculation",
+      "question": "The fraud model's threshold is lowered and it now flags 300 transactions, 95 of them fraudulent. What are its precision and recall?",
+      "expected_answer": "Precision = 95 / 300 = 0.317 (31.7%); recall = 95 / 100 = 0.95 (95%), since 100 of the 10 000 transactions are fraudulent (p. 26 and Table 5.3.2).",
+      "answer": "Precision = 95/300 ≈ 0.317 (31.7%). Recall cannot be computed from the information given because the total number of fraudulent transactions (TP + FN) is not stated. The book defines precision as TP/(TP+FP) and recall as TP/(TP+FN) in Table 5.3.2 (page 26). With TP = 95 and FP = 300 − 95 = 205, precision = 95/(95+205) = 95/300. Recall requires the number of false negatives, which is not provided.\n\nWorking (arithmetic done in Python, not by the LLM):\n  Formula from the book: Precision = TP / (TP + FP); Recall = TP / (TP + FN)\n  TP = 95 = 95 transactions\n  FP = 300 − 95 = 205 transactions\n  precision = 95 / (95 + (300 − 95)) = 0.3167 fraction",
+      "sources": [
+        {
+          "section": "Chapter 5 Exercises",
+          "page": 28,
+          "type": "text",
+          "label": ""
+        },
+        {
+          "section": "5.3 Measuring Classification Performance",
+          "page": 26,
+          "type": "table",
+          "label": "Table 5.3.2"
+        }
+      ],
+      "retrieved_pages": [
+        28,
+        26,
+        26,
+        26,
+        23,
+        11
+      ],
+      "answer_ok": false,
+      "source_ok": true,
+      "retrieval_ok": true,
+      "missing": [
+        [
+          "0.95",
+          "95%",
+          "95 %"
+        ]
+      ],
+      "banned_found": [],
+      "error": null,
+      "seconds": 4.52,
+      "timings_ms": {
+        "retrieval": 20.0,
+        "llm": 4503.6,
+        "total": 4524.8
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 1869,
+        "output_tokens": 273,
+        "cost_usd": 0.001243
+      }
+    },
+    {
+      "id": "C4",
+      "category": "calculation",
+      "question": "What probability does the sigmoid function give for a score of z = 2?",
+      "expected_answer": "sigmoid(2) = 1 / (1 + e^-2) = about 0.881 (Equation 4.1.1, p. 20).",
+      "answer": "The sigmoid function gives a probability of 0.8808 for a score of z = 2. I used the sigmoid formula from Equation 4.1.1 (page 20): sigmoid(z) = 1 / (1 + e^(−z)).\n\nWorking (arithmetic done in Python, not by the LLM):\n  Formula from the book: sigmoid(z) = 1 / (1 + e^(−z))\n  p = 1 / (1 + exp(-2)) = 0.8808 probability",
+      "sources": [
+        {
+          "section": "4.1 Logistic Regression",
+          "page": 20,
+          "type": "formula",
+          "label": "Equation 4.1.1"
+        }
+      ],
+      "retrieved_pages": [
+        21,
+        20,
+        14,
+        39,
+        23,
+        12
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": true,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 2.27,
+      "timings_ms": {
+        "retrieval": 20.3,
+        "llm": 2248.8,
+        "total": 2271.6
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 2657,
+        "output_tokens": 136,
+        "cost_usd": 0.001137
+      }
+    },
+    {
+      "id": "C5",
+      "category": "calculation",
+      "question": "With gradient descent, a weight is 2.0, the learning rate is 0.1 and the gradient is 4. What is the new weight after one step?",
+      "expected_answer": "new weight = 2.0 - 0.1 x 4 = 1.6 (Equation 2.3.1, p. 13).",
+      "answer": "The new weight is 1.6. I used the gradient-descent update rule from Equation 2.3.1 (page 13): new weights = old weights − learning rate × gradient.\n\nWorking (arithmetic done in Python, not by the LLM):\n  Formula from the book: new weights = old weights − learning rate × gradient\n  new_weight = 2.0 − 0.1 × 4 = 1.6",
+      "sources": [
+        {
+          "section": "2.3 Optimisation",
+          "page": 13,
+          "type": "formula",
+          "label": "Equation 2.3.1"
+        }
+      ],
+      "retrieved_pages": [
+        13,
+        13,
+        13,
+        35,
+        13,
+        14
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": true,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 2.8,
+      "timings_ms": {
+        "retrieval": 63.0,
+        "llm": 2731.5,
+        "total": 2795.3
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 2462,
+        "output_tokens": 114,
+        "cost_usd": 0.001024
+      }
+    },
+    {
+      "id": "C6",
+      "category": "calculation",
+      "question": "In the credit model, late payments have a weight of 0.4. By what factor do 3 additional late payments multiply the odds of default?",
+      "expected_answer": "Each unit adds 0.4 to the log-odds, so 3 add 1.2: odds multiply by e^1.2 = about 3.32 (worked example, 4.2, p. 21).",
+      "answer": "Result (computed in Python): three_units_multiplier = 3.32 factor. I used the logistic model interpretation from Section 4.2 (page 21): each unit increase in a feature multiplies the odds by exp(weight).\n\nWorking (arithmetic done in Python, not by the LLM):\n  Formula from the book: odds multiplier = exp(weight × Δx)\n  per_unit_multiplier = exp(0.4) = 1.492 factor\n  three_units_multiplier = per_unit_multiplier ^ 3 = 3.32 factor",
+      "sources": [
+        {
+          "section": "4.2 Training a Classifier",
+          "page": 21,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "retrieved_pages": [
+        21,
+        16,
+        23,
+        30,
+        15,
+        28
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": true,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 3.41,
+      "timings_ms": {
+        "retrieval": 25.3,
+        "llm": 3379.0,
+        "total": 3405.9
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 1778,
+        "output_tokens": 150,
+        "cost_usd": 0.000908
+      }
+    },
+    {
+      "id": "C7",
+      "category": "calculation",
+      "question": "Compute the F1 score of a model with precision 0.67 and recall 0.80.",
+      "expected_answer": "F1 is the harmonic mean: 2 x 0.67 x 0.80 / (0.67 + 0.80) = about 0.729 (73%) (5.3, p. 26).",
+      "answer": "The F1 score is 0.7293. I used the harmonic mean formula for F1 from Definition 5.3.2 and Table 5.3.2 (page 26): F1 = 2 * precision * recall / (precision + recall).\n\nWorking (arithmetic done in Python, not by the LLM):\n  Formula from the book: F1 = 2 × precision × recall / (precision + recall)\n  f1 = 2 × 0.67 × 0.80 / (0.67 + 0.80) = 0.7293",
+      "sources": [
+        {
+          "section": "5.3 Measuring Classification Performance",
+          "page": 26,
+          "type": "text",
+          "label": ""
+        },
+        {
+          "section": "5.3 Measuring Classification Performance",
+          "page": 26,
+          "type": "table",
+          "label": "Table 5.3.2"
+        }
+      ],
+      "retrieved_pages": [
+        26,
+        26,
+        26,
+        28,
+        28,
+        27
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": true,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 3.56,
+      "timings_ms": {
+        "retrieval": 18.1,
+        "llm": 3544.2,
+        "total": 3564.0
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 2185,
+        "output_tokens": 151,
+        "cost_usd": 0.001033
+      }
+    },
+    {
+      "id": "N1",
+      "category": "not_in_book",
+      "question": "What is the capital of France?",
+      "expected_answer": "I don't know - not in the book.",
+      "answer": "I don't know. The book does not cover this question.",
+      "sources": [],
+      "retrieved_pages": [
+        26,
+        47,
+        39,
+        34,
+        40,
+        39
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": null,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 0.02,
+      "timings_ms": {
+        "retrieval": 18.886375000874978,
+        "llm": 0.0,
+        "total": 18.9
+      },
+      "usage": {}
+    },
+    {
+      "id": "N2",
+      "category": "not_in_book",
+      "question": "What is the default learning rate of the Adam optimiser?",
+      "expected_answer": "I don't know - the book mentions Adam (Table 2.3.1) but gives no default learning rate.",
+      "answer": "I don't know. The book does not specify the default learning rate for the Adam optimiser.",
+      "sources": [],
+      "retrieved_pages": [
+        13,
+        13,
+        13,
+        13,
+        14,
+        35
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": null,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 3.32,
+      "timings_ms": {
+        "retrieval": 18.6,
+        "llm": 3300.6,
+        "total": 3319.3
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 2438,
+        "output_tokens": 43,
+        "cost_usd": 0.000839
+      }
+    },
+    {
+      "id": "N3",
+      "category": "not_in_book",
+      "question": "Who created the XGBoost library, and in which year was it released?",
+      "expected_answer": "I don't know - the book names XGBoost as a gradient boosting implementation but says nothing about who made it or when.",
+      "answer": "I don't know. The book does not cover this question.",
+      "sources": [],
+      "retrieved_pages": [
+        34,
+        35,
+        21,
+        21,
+        45,
+        16
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": null,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 0.02,
+      "timings_ms": {
+        "retrieval": 24.1985829998157,
+        "llm": 0.0,
+        "total": 24.2
+      },
+      "usage": {}
+    },
+    {
+      "id": "N4",
+      "category": "not_in_book",
+      "question": "How does BERT use positional encodings?",
+      "expected_answer": "I don't know - the book describes attention and transformers but not BERT or positional encodings.",
+      "answer": "I don't know. The book does not cover BERT or how it uses positional encodings.",
+      "sources": [],
+      "retrieved_pages": [
+        30,
+        37,
+        41,
+        45,
+        13,
+        28
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": null,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 1.36,
+      "timings_ms": {
+        "retrieval": 13.4,
+        "llm": 1345.7,
+        "total": 1359.2
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 1887,
+        "output_tokens": 44,
+        "cost_usd": 0.000676
+      }
+    },
+    {
+      "id": "N5",
+      "category": "not_in_book",
+      "question": "What dropout rate does the book recommend for convolutional networks?",
+      "expected_answer": "I don't know - the book defines dropout (Definition 8.4.1) but recommends no rate.",
+      "answer": "I don't know. The book defines dropout as a regularisation technique that randomly switches off a fraction of units during training (Definition 8.4.1), but it does not specify a recommended dropout rate for convolutional networks.",
+      "sources": [],
+      "retrieved_pages": [
+        41,
+        2,
+        13,
+        4,
+        2,
+        35
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": null,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 2.18,
+      "timings_ms": {
+        "retrieval": 15.8,
+        "llm": 2168.8,
+        "total": 2184.8
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 2801,
+        "output_tokens": 73,
+        "cost_usd": 0.001023
+      }
+    },
+    {
+      "id": "N6",
+      "category": "not_in_book",
+      "question": "What is the mathematical formula for the silhouette score?",
+      "expected_answer": "I don't know - the book describes the silhouette score in words (9.1) but gives no formula.",
+      "answer": "I don't know the mathematical formula for the silhouette score. The book mentions the silhouette score in Section 9.1 (page 44) as a measure of how much closer each example is to its own cluster than to the nearest other cluster, but it does not provide the mathematical formula.",
+      "sources": [],
+      "retrieved_pages": [
+        44,
+        25,
+        2,
+        26,
+        26,
+        26
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": null,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 1.88,
+      "timings_ms": {
+        "retrieval": 18.7,
+        "llm": 1864.0,
+        "total": 1882.8
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 2067,
+        "output_tokens": 86,
+        "cost_usd": 0.000835
+      }
+    },
+    {
+      "id": "N7",
+      "category": "not_in_book",
+      "question": "How many training examples were used to train GPT-3?",
+      "expected_answer": "I don't know - not in the book.",
+      "answer": "I don't know. The book does not cover GPT-3 or the number of training examples used for it.",
+      "sources": [],
+      "retrieved_pages": [
+        8,
+        40,
+        48,
+        24,
+        7,
+        41
+      ],
+      "answer_ok": true,
+      "source_ok": true,
+      "retrieval_ok": null,
+      "missing": [],
+      "banned_found": [],
+      "error": null,
+      "seconds": 1.33,
+      "timings_ms": {
+        "retrieval": 7.0,
+        "llm": 1320.7,
+        "total": 1327.7
+      },
+      "usage": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "input_tokens": 2344,
+        "output_tokens": 47,
+        "cost_usd": 0.000821
+      }
+    }
+  ]
+}

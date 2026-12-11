@@ -147,12 +147,62 @@ def _pretty(expr: str) -> str:
     return re.sub(r"\s+", " ", expr).strip()
 
 
-def render_working(steps: list[Step]) -> str:
+def render_working(steps: list[Step], formula: str | None = None) -> str:
     lines = ["Working (arithmetic done in Python, not by the LLM):"]
+    if formula and formula.strip():
+        lines.append(f"  Formula from the book: {_pretty(formula)[:300]}")
     for s in steps:
         unit = f" {s.unit}" if s.unit else ""
         lines.append(f"  {s.name} = {_pretty(s.expression)} = {format_number(s.value)}{unit}")
     return "\n".join(lines)
+
+
+# ----------------------------------------------------------- numbers the LLM wrote itself
+
+# a number, not part of a word ("F1", "S3"); "Table 3.5.1"-style labels are skipped below
+_NUMBER = re.compile(r"(?<![\w.])\d[\d,]*(?:\.\d+)*")
+_SENTENCE = re.compile(r"(?<=[.!?])\s+")
+# a number may be shown as a percentage or in thousands ("0.68" -> "68%", "179.5" -> "$179,500")
+_SCALES = (1, 100, 1000, 0.001)
+
+
+def numbers_in(text: str) -> list[tuple[str, float, int]]:
+    """(text, value, decimals) for every number in the text, labels like 3.5.1 excluded."""
+    out = []
+    for m in _NUMBER.finditer(text):
+        token = m.group().rstrip(",")
+        if token.count(".") > 1:
+            continue
+        try:
+            value = float(token.replace(",", ""))
+        except ValueError:
+            continue
+        out.append((token, value, len(token.split(".")[1]) if "." in token else 0))
+    return out
+
+
+def is_known(value: float, decimals: int, known: list[float]) -> bool:
+    """True if the number is one of `known`, as written (rounded to its decimals, any scale)."""
+    tolerance = 0.5 * 10 ** (-decimals) + 1e-9
+    return any(abs(abs(k) * s - value) <= tolerance for k in known for s in _SCALES)
+
+
+def drop_unverified(text: str, known: list[float]) -> tuple[str, list[str]]:
+    """Remove the sentences that contain a number which is not in `known`.
+
+    In a calculation answer every number must come from the question, the passages or the
+    Python steps. A number that does not was worked out by the LLM itself, which rule 6 of
+    the prompt forbids, and it is sometimes wrong ("1000/1450 ≈ 69%" next to a correct
+    0.6786 in the working). Returns the kept text and the numbers that caused a drop.
+    """
+    kept, bad = [], []
+    for sentence in _SENTENCE.split(text.strip()):
+        unknown = [tok for tok, v, d in numbers_in(sentence) if not is_known(v, d, known)]
+        if unknown:
+            bad += unknown
+        else:
+            kept.append(sentence)
+    return " ".join(kept), bad
 
 
 def fill_placeholders(text: str, steps: list[Step]) -> str:

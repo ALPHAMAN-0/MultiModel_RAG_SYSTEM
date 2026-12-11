@@ -102,19 +102,63 @@ def test_calculation_is_done_in_python(tmp_path):
     body = client.post("/chat", json={"question": "House: 70 m2, 5 years old. Price?"}).json()
     assert "179.5 thousand dollars ($179,500)" in body["answer"]
     assert "price = 40 + 2.1 × 70 − 1.5 × 5 = 179.5" in body["answer"]
+    assert "Formula from the book: 40 + 2.1 × area − 1.5 × age" in body["answer"]
+    assert "Result (computed in Python)" not in body["answer"]  # the placeholders already give it
     assert body["calculation"][0]["value"] == pytest.approx(179.5)
     assert body["sources"][0]["page"] == 16
 
 
-def test_bad_calculation_does_not_crash(tmp_path):
-    reply = {"answerable": True, "answer": "It is {{x}}.",
-             "calculation": {"steps": [{"name": "x", "expression": "__import__('os').system('ls')"}]},
+def test_a_number_the_llm_computed_itself_is_replaced_by_the_python_result(tmp_path):
+    # the real C6 reply from the evaluation: Python said e^1.2 = 3.32, the sentence said 1.5^3 = 3.375
+    reply = {
+        "answerable": True,
+        "answer": "Three additional late payments multiply the odds of default by about 3.375. "
+                  "I used the credit model from Section 3.2 (page 16).",
+        "calculation": {"formula": "odds multiplier = exp(weight × Δx)", "steps": [
+            {"name": "per_unit", "expression": "exp(0.4)", "unit": "factor"},
+            {"name": "three_units", "expression": "per_unit**3", "unit": "factor"}]},
+        "sources": ["S3"],
+    }
+    client, _, _ = make_client(tmp_path, llm=FakeLLM(reply))
+    answer = client.post("/ask", json={"question": "Weight 0.4; by what factor do 3 more late payments "
+                                                   "multiply the odds?"}).json()["answer"]
+    assert answer.startswith("Result (computed in Python): three_units = 3.32 factor.")
+    assert "3.375" not in answer
+    assert "I used the credit model from Section 3.2 (page 16)." in answer
+
+
+def test_bad_calculation_gives_no_number_instead_of_a_hole(tmp_path):
+    reply = {"answerable": True, "answer": "It is {{x}} thousand dollars.",
+             "calculation": {"formula": "x = a + b",
+                             "steps": [{"name": "x", "expression": "__import__('os').system('ls')"}]},
              "sources": ["S1"]}
     client, _, _ = make_client(tmp_path, llm=FakeLLM(reply))
     r = client.post("/ask", json={"question": "compute something"})
     assert r.status_code == 200
-    assert "could not be completed" in r.json()["answer"]
-    assert "{{" not in r.json()["answer"]
+    answer = r.json()["answer"]
+    assert "could not be completed" in answer
+    assert "no number is given" in answer
+    assert "Formula from the book: x = a + b" in answer
+    assert "{{" not in answer and "[value missing]" not in answer and "It is" not in answer
+
+
+@pytest.mark.parametrize("cited", [[], ["S9"], None, "S2"])
+def test_missing_citation_uses_the_figure_the_answer_names(tmp_path, cited):
+    # FakeStore returns TABLE, FIGURE, TEXT: a blind "top hit" fallback would cite the table
+    reply = {"answerable": True, "answer": "Reject (Figure 7.1.1, page 33).", "calculation": None,
+             "sources": cited}
+    client, _, _ = make_client(tmp_path, llm=FakeLLM(reply))
+    body = client.post("/ask", json={"question": "Loan tree: income 50k, debt 0.5?"}).json()
+    assert body["sources"] == [
+        {"section": "7.1 Decision Trees", "page": 33, "type": "figure", "label": "Figure 7.1.1"}
+    ]
+
+
+def test_missing_citation_uses_the_page_the_answer_names(tmp_path):
+    reply = {"answerable": True, "answer": "The model is on page 16.", "calculation": None, "sources": ["S7"]}
+    client, _, _ = make_client(tmp_path, llm=FakeLLM(reply))
+    body = client.post("/ask", json={"question": "Which house-price model?"}).json()
+    assert [s["page"] for s in body["sources"]] == [16]
 
 
 def test_not_ready_returns_503_and_health_degraded():

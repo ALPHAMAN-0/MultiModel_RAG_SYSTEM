@@ -73,7 +73,9 @@ POST /ask {"question": "Loan tree: income above 40k, debt ratio 0.5. Approve?"}
    answerable = false  ─► answer starts "I don't know", sources = []
    calculation.steps   ─► app/calculator.py evaluates each expression safely
                           (AST whitelist, no eval) and fills {{name}} in the
-                          answer, then adds "Working: price = 40 + 2.1 × 70 − 1.5 × 5 = 179.5"
+                          answer, then adds the book's formula and
+                          "Working: price = 40 + 2.1 × 70 − 1.5 × 5 = 179.5"
+                          (a step that fails → no number, said plainly)
    sources ["S1"]      ─► {"section": "7.1 Decision Trees", "page": 33,
                            "type": "figure", "label": "Figure 7.1.1"}
         │

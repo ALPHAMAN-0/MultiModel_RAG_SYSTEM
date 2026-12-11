@@ -189,7 +189,7 @@
     "question": "In the credit model, late payments have a weight of 0.4. By what factor do 3 additional late payments multiply the odds of default?",
     "expected_answer": "Each unit adds 0.4 to the log-odds, so 3 add 1.2: odds multiply by e^1.2 = about 3.32 (worked example, 4.2, p. 21).",
     "expected_pages": [21], "expected_label": "",
-    "must_include": [["3.32", "3.3"]], "must_not_include": [], "expect_idk": false
+    "must_include": [["3.32"]], "must_not_include": ["3.375"], "expect_idk": false
   },
   {
     "id": "C7", "category": "calculation",

@@ -66,7 +66,7 @@ After changing the code, run `python -m scripts.make_kaggle_notebook` to rebuild
 ### Tests and evaluation
 
 ```bash
-pytest                              # 76 unit/API tests, no key needed (the LLM is faked)
+pytest                              # 99 unit/API tests, no key needed (the LLM is faked)
 python -m eval.run_eval --retrieval-only   # is the right page found? no key needed
 python -m eval.run_eval             # the 35 test questions through the real LLM
 python -m scripts.inspect_pages --pages 18 33   # what the parser extracted from a page
@@ -191,13 +191,19 @@ The LLM never does arithmetic. It returns the formula from the book and each ste
 expression (`40 + 2.1*70 - 1.5*5`) and writes `{{price}}` where the number goes. `app/calculator.py`
 parses each expression into a syntax tree, allows only numbers, `+ - * / ** %`, brackets,
 earlier step names and `exp, log, sqrt, abs, min, max, round`, evaluates it (no `eval`), fills in
-the numbers and appends the working:
+the numbers and appends the book's formula and the working:
 
 ```
 Working (arithmetic done in Python, not by the LLM):
+  Formula from the book: price = 40 + 2.1 × area − 1.5 × age
   price = 40 + 2.1 × 70 − 1.5 × 5 = 179.5 thousand dollars
   dollars = price × 1000 = 179,500 dollars
 ```
+
+If a step cannot be computed (a bad expression, or a name that was never defined), the answer
+says so and gives **no number**, instead of a sentence with a hole in it. If the LLM cites no valid
+passage, the sources are the retrieved table or figure the answer names (or the page it names),
+and the server logs a warning.
 
 ### LLM
 
@@ -233,7 +239,12 @@ figure next to the answer, and cost/speed tracking (`/metrics`, and per answer i
   or refused completely.
 * **Calculations:** the arithmetic is exact, but the LLM still chooses the formula and the
   numbers. A wrong choice gives a wrong (but correctly computed) result; the working is shown so
-  this can be spotted.
+  this can be spotted. When a question leaves a number out because it is in a book example it
+  refers to ("the fraud model"), the LLM may not connect the two and refuses that part (test C3).
+  Sentences with numbers the LLM worked out itself are removed, which sometimes removes a correct
+  explanation too; the Python result is always kept.
+* **Only calculations are checked for invented numbers.** If the LLM does arithmetic in a
+  non-calculation answer (`calculation: null`), nothing in the code catches it.
 * **Inline maths** (inside sentences) is kept as plain text; only numbered display equations are
   rebuilt. A rare word joined at a line break keeps the wrong form ("seventyfive" in one caption).
 * **Follow-up questions** are handled by a simple rule (a short question is searched together

@@ -8,7 +8,17 @@ import re
 import time
 from dataclasses import dataclass, field
 
-from app.calculator import CalculationError, Step, fill_placeholders, render_working, run_steps
+from app.calculator import (
+    CalculationError,
+    Step,
+    drop_unverified,
+    fill_placeholders,
+    format_number,
+    is_known,
+    numbers_in,
+    render_working,
+    run_steps,
+)
 from app.config import Settings
 from app.history import ChatHistory
 from app.llm import LLMClient, LLMError
@@ -20,6 +30,7 @@ log = logging.getLogger(__name__)
 
 NOT_IN_BOOK = "I don't know. The book does not cover this question."
 IDK = re.compile(r"^\s*i don['’]t know", re.I)
+PLACEHOLDER = re.compile(r"\{\{\s*\w+\s*\}\}")
 
 
 @dataclass
@@ -76,13 +87,53 @@ def source_of(hit: Hit) -> dict:
 
 def _pick_sources(ids: list, hits: list[Hit]) -> list[Hit]:
     chosen = []
-    for raw in ids or []:
+    for raw in ids if isinstance(ids, list) else []:
         m = re.search(r"\d+", str(raw))
         if m and 1 <= int(m.group()) <= len(hits):
             hit = hits[int(m.group()) - 1]
             if hit not in chosen:
                 chosen.append(hit)
+        else:
+            log.warning("the LLM cited an unknown passage %r", raw)
     return chosen
+
+
+def _sources_named_in(answer: str, hits: list[Hit]) -> list[Hit]:
+    """When the LLM cites no valid passage: the retrieved tables/figures the answer names,
+    else the retrieved passages on a page the answer names."""
+    text = answer.lower()
+    named = [h for h in hits if h.chunk.label and h.chunk.label.lower() in text]
+    if named:
+        return named
+    pages = {int(p) for p in re.findall(r"\b(?:pages?|p\.)\s*(\d+)", text)}
+    return [h for h in hits if h.chunk.page in pages]
+
+
+def _only_computed_numbers(prose: str, steps: list[Step], formula: str | None, r: Retrieval) -> str:
+    """Keep only sentences whose numbers come from the question, the passages or Python,
+    and make sure the Python result is stated."""
+    passages = [f"{h.chunk.section} page {h.chunk.page} {h.chunk.label} {h.chunk.text}" for h in r.hits]
+    context = " ".join([r.question, formula or "", *passages, *(s.expression for s in steps)])
+    known = [v for _, v, _ in numbers_in(context)] + [s.value for s in steps]
+    prose, bad = drop_unverified(prose, known)
+    if bad:
+        log.warning("dropped sentences with numbers the LLM computed itself: %s", bad)
+    final = steps[-1]
+    if not any(is_known(v, d, [final.value]) for _, v, d in numbers_in(prose)):
+        unit = f" {final.unit}" if final.unit else ""
+        prose = f"Result (computed in Python): {final.name} = {format_number(final.value)}{unit}. {prose}".strip()
+    return prose
+
+
+def _calculation_failed(formula: str | None, exc: Exception) -> str:
+    """No number at all is better than a confident answer with a hole in it."""
+    text = (
+        "The book has what is needed for this calculation, but the calculation could not be "
+        f"completed ({exc}), so no number is given rather than a guess."
+    )
+    if formula and formula.strip():
+        text += f"\nFormula from the book: {formula.strip()[:300]}"
+    return text
 
 
 class RAGPipeline:
@@ -142,14 +193,22 @@ class RAGPipeline:
         if answerable:
             calc = data.get("calculation") or {}
             if isinstance(calc, dict) and calc.get("steps"):
+                formula = calc.get("formula") if isinstance(calc.get("formula"), str) else None
                 try:
                     steps = run_steps(calc["steps"])
-                    answer = f"{fill_placeholders(answer, steps)}\n\n{render_working(steps)}"
                 except CalculationError as exc:
                     log.warning("calculation failed: %s (%s)", exc, calc)
-                    answer += f"\n\n(The calculation could not be completed: {exc}.)"
-            answer = re.sub(r"\{\{\s*\w+\s*\}\}", "[value missing]", answer)
-            used = _pick_sources(data.get("sources", []), r.hits) or r.hits[:1]
+                    answer = _calculation_failed(formula, exc)
+                else:
+                    prose = _only_computed_numbers(fill_placeholders(answer, steps), steps, formula, r)
+                    answer = f"{prose}\n\n{render_working(steps, formula)}"
+            if PLACEHOLDER.search(answer):
+                log.warning("the answer uses a value that was never computed: %r", answer)
+                answer = PLACEHOLDER.sub("[value missing]", answer)
+            used = _pick_sources(data.get("sources"), r.hits)
+            if not used:
+                used = _sources_named_in(answer, r.hits) or r.hits[:1]
+                log.warning("the LLM cited no valid passage; citing %s instead", [h.chunk.id for h in used])
             sources = _unique([source_of(h) for h in used])
         else:
             if not IDK.match(answer):

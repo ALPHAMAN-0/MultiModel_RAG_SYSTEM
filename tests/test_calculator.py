@@ -8,8 +8,11 @@ import pytest
 
 from app.calculator import (
     CalculationError,
+    drop_unverified,
     fill_placeholders,
     format_number,
+    is_known,
+    numbers_in,
     render_working,
     run_steps,
     safe_eval,
@@ -79,7 +82,30 @@ def test_bad_step_names_are_rejected():
 def test_working_and_placeholders():
     steps = run_steps([{"name": "price", "expression": "40 + 2.1*70 - 1.5*5", "unit": "thousand dollars"}])
     assert "price = 40 + 2.1 × 70 − 1.5 × 5 = 179.5 thousand dollars" in render_working(steps)
+    assert "Formula" not in render_working(steps)
+    working = render_working(steps, "price = 40 + 2.1*area - 1.5*age").splitlines()
+    assert working[1] == "  Formula from the book: price = 40 + 2.1 × area − 1.5 × age"
     assert fill_placeholders("about {{ price }}k, {{other}}", steps) == "about 179.5k, {{other}}"
+
+
+def test_sentences_with_numbers_the_llm_computed_are_dropped():
+    # the real C2 reply from the evaluation: the working said 0.6786, the sentence said 69%
+    prose = ("1000/1450 ≈ 69% of positive results are true cases. I used the test (95% sensitivity, "
+             "5% false positive rate) from the worked example on page 11, with 10,000 people and 10% prevalence.")
+    known = [0.95, 0.05, 0.1, 10000, 1000, 9000, 950, 450, 1400, 0.6786, 11, 1]
+    kept, bad = drop_unverified(prose, known)
+    assert bad == ["1450", "69"]
+    assert kept.startswith("I used the test (95% sensitivity")
+
+
+@pytest.mark.parametrize("text, ok", [
+    ("about 3.32", True), ("about 3.3", True), ("about 3.375", False),   # e^1.2 = 3.3201
+    ("31.7%", True), ("32%", True), ("$3,320", True),                     # scaled
+    ("Table 3.5.1 on page 18", True),                                     # labels are not numbers
+])
+def test_numbers_are_matched_as_written(text, ok):
+    known = [3.3201169, 0.3167, 18]
+    assert all(is_known(v, d, known) for _, v, d in numbers_in(text)) is ok
 
 
 @pytest.mark.parametrize(
