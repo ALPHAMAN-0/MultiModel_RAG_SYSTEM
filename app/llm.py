@@ -3,13 +3,19 @@
 All are asked for a JSON reply at temperature 0. Rate limits (429), server
 errors (5xx) and timeouts are retried with exponential backoff; anything else
 becomes an LLMError, which the API turns into a clear 503 message.
+
+Images: complete_json() can also take figure PNGs. Gemini reads them with the same
+model; NIM and Groq send them to a separate vision model (NIM_VISION_MODEL,
+GROQ_VISION_MODEL), because their best text models are text-only.
 """
 
 from __future__ import annotations
 
+import base64
 import logging
 import re
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -35,10 +41,35 @@ class LLMResponse:
     latency_ms: float = 0.0
 
 
+@dataclass(frozen=True)
+class ImageInput:
+    """A figure picture sent with the question."""
+
+    label: str  # "Figure 7.1.1", so the prompt can say which image is which
+    data: bytes
+    mime: str = "image/png"
+
+    def b64(self) -> str:
+        return base64.b64encode(self.data).decode()
+
+    def data_url(self) -> str:
+        return f"data:{self.mime};base64,{self.b64()}"
+
+
 class LLMClient(Protocol):
     name: str
+    supports_images: bool  # False: the pipeline never sends images
 
-    def complete_json(self, system: str, user: str) -> LLMResponse: ...
+    def complete_json(self, system: str, user: str, images: Sequence[ImageInput] = ()) -> LLMResponse: ...
+
+
+def _openai_user_content(user: str, images: Sequence[ImageInput]) -> str | list[dict]:
+    """Plain text, or text followed by the images in the OpenAI content-parts format."""
+    if not images:
+        return user
+    return [{"type": "text", "text": user}] + [
+        {"type": "image_url", "image_url": {"url": img.data_url()}} for img in images
+    ]
 
 
 def _post_with_retries(url: str, *, json: dict, headers: dict, timeout: float, retries: int) -> dict:
@@ -87,12 +118,15 @@ class GeminiClient:
     def __init__(self, api_key: str, model: str, timeout: float = 60, retries: int = 3):
         self.api_key, self.model, self.timeout, self.retries = api_key, model, timeout, retries
         self.name = f"gemini/{model}"
+        self.supports_images = True  # Gemini models read images themselves
+        self.vision_name = self.name
 
-    def complete_json(self, system: str, user: str) -> LLMResponse:
+    def complete_json(self, system: str, user: str, images: Sequence[ImageInput] = ()) -> LLMResponse:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
+        parts = [{"text": user}] + [{"inline_data": {"mime_type": i.mime, "data": i.b64()}} for i in images]
         body = {
             "systemInstruction": {"parts": [{"text": system}]},
-            "contents": [{"role": "user", "parts": [{"text": user}]}],
+            "contents": [{"role": "user", "parts": parts}],
             "generationConfig": {"temperature": 0.0, "responseMimeType": "application/json"},
         }
         t0 = time.perf_counter()
@@ -145,25 +179,34 @@ def _openai_chat(
 class GroqClient:
     """Groq's OpenAI-compatible chat completions endpoint."""
 
-    def __init__(self, api_key: str, model: str, timeout: float = 60, retries: int = 3):
+    def __init__(
+        self, api_key: str, model: str, timeout: float = 60, retries: int = 3, vision_model: str = ""
+    ):
         self.api_key, self.model, self.timeout, self.retries = api_key, model, timeout, retries
+        self.vision_model = vision_model
         self.name = f"groq/{model}"
+        self.supports_images = bool(vision_model)
+        self.vision_name = f"groq/{vision_model}" if vision_model else ""
 
-    def complete_json(self, system: str, user: str) -> LLMResponse:
+    def complete_json(self, system: str, user: str, images: Sequence[ImageInput] = ()) -> LLMResponse:
+        model = self.vision_model if images else self.model
         body = {
-            "model": self.model,
+            "model": model,
             "temperature": 0.0,
             "response_format": {"type": "json_object"},
-            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": _openai_user_content(user, images)},
+            ],
         }
         return _openai_chat(
             "https://api.groq.com/openai/v1/chat/completions",
             self.api_key,
             body,
             provider="Groq",
-            model=self.model,
+            model=model,
             timeout=self.timeout,
-            retries=self.retries,
+            retries=min(self.retries, 1) if images else self.retries,  # a failed image call falls back fast
         )
 
 
@@ -181,18 +224,31 @@ class NIMClient:
     MAX_TOKENS = 4096  # a JSON answer needs well under 1,000; the rest is room for a model that reasons
 
     def __init__(
-        self, api_key: str, model: str, base_url: str = NIM_HOSTED_URL, timeout: float = 60, retries: int = 3
+        self,
+        api_key: str,
+        model: str,
+        base_url: str = NIM_HOSTED_URL,
+        timeout: float = 60,
+        retries: int = 3,
+        vision_model: str = "",
     ):
         self.api_key, self.model, self.timeout, self.retries = api_key, model, timeout, retries
+        self.vision_model = vision_model
         self.url = f"{base_url.rstrip('/')}/chat/completions"
         self.name = f"nim/{model}"
+        self.supports_images = bool(vision_model)
+        self.vision_name = f"nim/{vision_model}" if vision_model else ""
 
-    def complete_json(self, system: str, user: str) -> LLMResponse:
+    def complete_json(self, system: str, user: str, images: Sequence[ImageInput] = ()) -> LLMResponse:
+        model = self.vision_model if images else self.model
         body = {
-            "model": self.model,
+            "model": model,
             "temperature": 0.0,
             "max_tokens": self.MAX_TOKENS,
-            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": _openai_user_content(user, images)},
+            ],
             "chat_template_kwargs": {"enable_thinking": False},
         }
         return _openai_chat(
@@ -200,9 +256,9 @@ class NIMClient:
             self.api_key,
             body,
             provider="NVIDIA NIM",
-            model=self.model,
+            model=model,
             timeout=self.timeout,
-            retries=self.retries,
+            retries=min(self.retries, 1) if images else self.retries,  # a failed image call falls back fast
         )
 
 
@@ -217,7 +273,13 @@ def make_llm(settings: Settings) -> LLMClient:
     if provider == "groq":
         if not settings.groq_api_key:
             raise LLMError("GROQ_API_KEY is not set (copy .env.example to .env and add a key)")
-        return GroqClient(settings.groq_api_key, settings.groq_model, settings.llm_timeout_s, settings.llm_max_retries)
+        return GroqClient(
+            settings.groq_api_key,
+            settings.groq_model,
+            settings.llm_timeout_s,
+            settings.llm_max_retries,
+            settings.groq_vision_model,
+        )
     if provider in ("nim", "nvidia"):
         # a self-hosted NIM (NIM_BASE_URL changed) may run without a key; the hosted catalog needs one
         if not settings.nvidia_api_key and settings.nim_base_url.rstrip("/") == NIM_HOSTED_URL:
@@ -228,5 +290,6 @@ def make_llm(settings: Settings) -> LLMClient:
             settings.nim_base_url,
             settings.llm_timeout_s,
             settings.llm_max_retries,
+            settings.nim_vision_model,
         )
     raise LLMError(f"unknown LLM_PROVIDER '{provider}' (use gemini, groq or nim)")

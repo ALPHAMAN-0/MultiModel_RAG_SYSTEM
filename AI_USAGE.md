@@ -14,6 +14,8 @@
   `data/figure_descriptions.json`, by looking at the PNGs rendered from the PDF.
   `scripts/describe_figures.py` does the same with Gemini's vision model, using the same prompt.
 * **Gemini 2.5 Flash**, Groq Llama 3.3 70B or **NVIDIA NIM** (`nvidia/nemotron-3-ultra-550b-a55b`) is the LLM the chatbot itself uses to answer. The evaluation in TEST_REPORT.md was run with NVIDIA NIM.
+* For the multimodal part the chatbot also uses **jina-clip-v1** (local text-image embeddings, for
+  picture search) and a vision LLM (`nvidia/nemotron-3.5-super-vl-120b-a12b` on NIM, or Gemini itself).
 
 ## What the AI wrote
 
@@ -23,6 +25,11 @@ evaluation questions and web page. The design came from going through the PDF pa
 the AI. It looked at what PyMuPDF extracts, found the problems (tables broken into rows, figure
 labels mixed into paragraphs, split fractions, floats printed in the wrong section) and fixed them
 one at a time, checking each fix on the real pages.
+
+The multimodal part was added later, also by Claude Code, after I asked for "full multimodal RAG":
+picture search with jina-clip-v1, sending figure pictures to a vision LLM, and the fallback to text
+(`app/images.py` and changes in `store.py`, `llm.py`, `pipeline.py`). It compared three image models
+and tuned the fusion weight on the test questions before choosing (TEST_REPORT.md).
 
 **[What I did myself: e.g. which parts I read line by line, what I changed, which answers I
 checked against the book, the demo video, rewriting these documents in my own words.]**
@@ -63,3 +70,9 @@ Other mistakes that the tests and reviews caught:
   separate text block on even pages). It was found by checking the extracted sections page by page
   with `scripts/inspect_pages.py`.
 * The web page showed a literal "null" under every answer, found by the UI agent's browser test.
+* In the multimodal step, the first settings were wrong twice, and measuring showed it. An image
+  weight of 0.5 pushed the right page out of first place for three more answerable questions
+  (23/28 instead of 26/28 in the retrieval check), so it was tuned down to 0.2. And "send every
+  figure in the top 3 to the vision model" would have sent a regression plot (Figure 3.3.1) along
+  with the loan-tree question, which the search output showed. A figure now also has to match
+  almost as well as the best passage.

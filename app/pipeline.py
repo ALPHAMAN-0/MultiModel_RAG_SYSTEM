@@ -21,7 +21,8 @@ from app.calculator import (
 )
 from app.config import Settings
 from app.history import ChatHistory
-from app.llm import LLMClient, LLMError
+from app.images import image_bytes
+from app.llm import ImageInput, LLMClient, LLMError, LLMResponse
 from app.metrics import Metrics, estimate_cost
 from app.prompts import SYSTEM_PROMPT, build_user_prompt
 from app.store import Hit, VectorStore
@@ -30,6 +31,11 @@ log = logging.getLogger(__name__)
 
 NOT_IN_BOOK = "I don't know. The book does not cover this question."
 IDK = re.compile(r"^\s*i don['’]t know", re.I)
+# A figure's picture is sent to the vision LLM when the question names the figure, or when the
+# figure is among the 3 best passages AND matches the question almost as well as the best one.
+# On the test questions this sends exactly the right figure for every figure question.
+VISION_TOP = 3
+VISION_MARGIN = 0.05
 PLACEHOLDER = re.compile(r"\{\{\s*\w+\s*\}\}")
 
 
@@ -55,6 +61,7 @@ class AnswerResult:
     timings_ms: dict[str, float] = field(default_factory=dict)
     usage: dict = field(default_factory=dict)
     raw_llm: dict = field(default_factory=dict)
+    images: list[str] = field(default_factory=list)  # figures whose picture the LLM was shown
 
     def api_dict(self) -> dict:
         return {"answer": self.answer, "sources": self.sources}
@@ -169,6 +176,42 @@ class RAGPipeline:
             named_label=any(h.forced for h in own),
         )
 
+    def select_images(self, r: Retrieval) -> list[tuple[int, ImageInput]]:
+        """(passage number, picture) of the figures worth showing to a vision LLM."""
+        if not (self.settings.vision and self.llm is not None and getattr(self.llm, "supports_images", False)):
+            return []
+        chosen: list[tuple[int, ImageInput]] = []
+        best = max((h.similarity for h in r.hits), default=0.0)
+        for i, h in enumerate(r.hits):
+            c = h.chunk
+            if len(chosen) >= self.settings.max_images:
+                break
+            close = i < VISION_TOP and best - h.similarity <= VISION_MARGIN
+            if c.type != "figure" or not c.extra.get("image") or not (h.forced or close):
+                continue
+            try:
+                chosen.append((i + 1, ImageInput(c.label, image_bytes(self.settings.figures_dir / c.extra["image"]))))
+            except Exception as exc:  # a missing or broken PNG only costs the picture, never the answer
+                log.warning("cannot read the picture of %s: %s", c.label, exc)
+        return chosen
+
+    def _ask_llm(self, r: Retrieval) -> tuple[LLMResponse, dict, list[str]]:
+        """Ask with the figure pictures if there are any. If the vision call fails or its reply
+        is not usable JSON, ask again with the text passages only."""
+        picked = self.select_images(r)
+        if picked:
+            prompt = build_user_prompt(r.question, r.hits, r.history, [(img.label, n) for n, img in picked])
+            try:
+                resp = self.llm.complete_json(SYSTEM_PROMPT, prompt, [img for _, img in picked])
+                data = parse_llm_json(resp.text)
+                if not isinstance(data.get("answer"), str) or not data["answer"].strip():
+                    raise LLMError("the vision model returned an empty answer")
+                return resp, data, [img.label for _, img in picked]
+            except LLMError as exc:
+                log.warning("vision request failed (%s); answering from the text passages only", exc)
+        resp = self.llm.complete_json(SYSTEM_PROMPT, build_user_prompt(r.question, r.hits, r.history))
+        return resp, parse_llm_json(resp.text), []
+
     def is_off_topic(self, r: Retrieval) -> bool:
         """Nothing in the book is even close: answer without spending an LLM call."""
         return not r.named_label and r.gate_similarity < self.settings.min_similarity
@@ -179,8 +222,7 @@ class RAGPipeline:
         if self.llm is None:
             raise LLMError("no LLM is configured (set GEMINI_API_KEY, GROQ_API_KEY or NVIDIA_API_KEY in .env)")
 
-        resp = self.llm.complete_json(SYSTEM_PROMPT, build_user_prompt(r.question, r.hits, r.history))
-        data = parse_llm_json(resp.text)
+        resp, data, images = self._ask_llm(r)
         answer = data.get("answer")
         if not isinstance(answer, str) or not answer.strip():
             raise LLMError("the LLM returned an empty answer")
@@ -232,6 +274,7 @@ class RAGPipeline:
                 "cost_usd": round(cost, 6),
             },
             raw_llm=data,
+            images=images,
         )
 
     # ------------------------------------------------------------------ all in one

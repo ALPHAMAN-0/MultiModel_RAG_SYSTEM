@@ -41,9 +41,11 @@ Machine_Learning_Essentials.pdf
 ┌──────────────────────────── app/store.py ────────────────────────────────────────┐
 │ bge-small-en-v1.5 embeddings (local, ONNX)  ─►  FAISS IndexFlatIP (cosine)       │
 │ the same chunks in a BM25 keyword index                                          │
+│ the 18 figure PNGs ─► jina-clip-v1 image encoder (app/images.py) ─► FAISS        │
+│                       (a text-image model: a question can be compared with them) │
 └──────────────────────────────────────────────────────────────────────────────────┘
         │
-        ▼  index/faiss.index + index/chunks.json + index/meta.json
+        ▼  index/faiss.index + index/image.index + index/chunks.json + index/meta.json
 ```
 
 ## 2. How a question becomes an answer
@@ -54,15 +56,23 @@ POST /ask {"question": "Loan tree: income above 40k, debt ratio 0.5. Approve?"}
         ▼  app/schemas.py: strip, reject empty / too long (422)
         │
         ▼  app/store.py  search
-   ┌─────────────┐   ┌──────────────┐
-   │ FAISS top 30│   │ BM25 top 30  │   + "Figure 7.1.1" named in the question?
-   └──────┬──────┘   └──────┬───────┘     ─► that chunk goes first
-          └───── RRF ───────┘
+   ┌─────────────┐   ┌──────────────┐   ┌────────────────────────┐
+   │ FAISS top 30│   │ BM25 top 30  │   │ pictures top 3         │
+   │ (text)      │   │ (keywords)   │   │ (jina-clip, weight 0.2)│
+   └──────┬──────┘   └──────┬───────┘   └───────────┬────────────┘
+          └──────────── RRF ────────────────────────┘
+        + "Figure 7.1.1" named in the question? ─► that chunk goes first
         │  top 6 chunks, each with its cosine similarity
         ▼
    best similarity < 0.50 and nothing named? ──yes──► "I don't know..." , sources []
         │ no                                          (no LLM call)
         ▼  app/prompts.py: rules + passages [S1]..[S6] (+ last turns if session_id)
+        │
+   a figure in the top 3, within 0.05 of the best similarity (or named)?
+        ├─ yes ─► its PNG is attached (max 2) ─► vision model
+        │         (Gemini itself, NIM_VISION_MODEL, GROQ_VISION_MODEL)
+        │         fails or bad JSON? ─► ask again with text only
+        └─ no ──► text model
         ▼  app/llm.py: Gemini, Groq or NVIDIA NIM, temperature 0, JSON reply
    {"answerable": true,
     "answer": "No, reject. Income above 40k → yes → debt ratio above 0.45? 0.5 → yes → Reject (Figure 7.1.1, page 33).",
@@ -94,14 +104,15 @@ says why, `/ask` returns 503.
 | `app/parser.py` | PDF → blocks with page + section, equations, boxes |
 | `app/tables.py` | find and repair tables, link caption |
 | `app/figures.py` | find figure regions, inner text, render PNG, load descriptions |
+| `app/images.py` | jina-clip-v1 picture embeddings, PNG for the vision model |
 | `app/text.py` | join lines that LaTeX hyphenated |
 | `app/chunker.py` | blocks → chunks |
-| `app/store.py` | embeddings, FAISS, BM25, hybrid search |
+| `app/store.py` | embeddings, FAISS, BM25, picture search, hybrid search |
 | `app/indexing.py` | build / load the index |
 | `app/prompts.py` | system prompt and passage formatting |
-| `app/llm.py` | Gemini, Groq and NVIDIA NIM clients with retries |
+| `app/llm.py` | Gemini, Groq and NVIDIA NIM clients with retries, pictures for vision models |
 | `app/calculator.py` | safe arithmetic + working |
-| `app/pipeline.py` | retrieve → gate → LLM → calculator → sources |
+| `app/pipeline.py` | retrieve → gate → pick figure pictures → LLM (text fallback) → calculator → sources |
 | `app/main.py` | FastAPI routes, errors, startup |
 | `app/streaming.py` | server-sent events for the web page |
 | `app/history.py`, `app/metrics.py` | chat history (SQLite), latency/tokens/cost |

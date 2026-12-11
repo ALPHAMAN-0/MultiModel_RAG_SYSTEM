@@ -7,8 +7,10 @@ import json
 from dataclasses import replace
 from pathlib import Path
 
+import httpx
 import pytest
 
+from app import llm
 from app.chunker import Chunk
 from app.config import settings
 from app.llm import LLMError, LLMResponse
@@ -47,8 +49,12 @@ class FakeStore:
 
 class FakeLLM:
     name = "fake/llm"
+    vision_name = "fake/vision"
 
-    def __init__(self, reply: dict | str | Exception | None = None):
+    def __init__(self, reply: dict | str | Exception | None = None, *, supports_images: bool = False,
+                 vision_reply: dict | str | Exception | None = None):
+        self.supports_images = supports_images
+        self.vision_reply = vision_reply  # used instead of reply when images are sent (None: same reply)
         self.reply = reply if reply is not None else {
             "answerable": True,
             "answer": "No. Only lasso sets weights exactly to zero (Table 3.5.1, page 18).",
@@ -56,13 +62,32 @@ class FakeLLM:
             "sources": ["S1"],
         }
         self.calls: list[tuple[str, str]] = []
+        self.images: list[list] = []  # the images sent with each call
 
-    def complete_json(self, system: str, user: str) -> LLMResponse:
+    def complete_json(self, system: str, user: str, images=()) -> LLMResponse:
         self.calls.append((system, user))
-        if isinstance(self.reply, Exception):
-            raise self.reply
-        text = self.reply if isinstance(self.reply, str) else json.dumps(self.reply)
-        return LLMResponse(text=text, model="fake", input_tokens=1000, output_tokens=100, latency_ms=5.0)
+        self.images.append(list(images))
+        reply = self.vision_reply if images and self.vision_reply is not None else self.reply
+        if isinstance(reply, Exception):
+            raise reply
+        text = reply if isinstance(reply, str) else json.dumps(reply)
+        return LLMResponse(text=text, model="fake-vision" if images else "fake", input_tokens=1000,
+                           output_tokens=100, latency_ms=5.0)
+
+
+@pytest.fixture
+def fake_post(monkeypatch):
+    """Replace httpx.post in app/llm.py: record each request and answer with the queued replies."""
+    calls: list[dict] = []
+    replies: list[httpx.Response] = []
+
+    def post(url, json, headers, timeout):
+        calls.append({"url": url, "json": json, "headers": headers})
+        return replies.pop(0)
+
+    monkeypatch.setattr(llm.httpx, "post", post)
+    monkeypatch.setattr(llm.time, "sleep", lambda s: None)
+    return calls, replies
 
 
 @pytest.fixture

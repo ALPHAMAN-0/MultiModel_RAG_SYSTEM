@@ -7,24 +7,8 @@ from dataclasses import replace
 import httpx
 import pytest
 
-from app import llm
 from app.config import NIM_HOSTED_URL, settings
 from app.llm import GroqClient, LLMError, NIMClient, make_llm
-
-
-@pytest.fixture
-def fake_post(monkeypatch):
-    """Replace httpx.post: record each request and answer with the queued replies."""
-    calls: list[dict] = []
-    replies: list[httpx.Response] = []
-
-    def post(url, json, headers, timeout):
-        calls.append({"url": url, "json": json, "headers": headers})
-        return replies.pop(0)
-
-    monkeypatch.setattr(llm.httpx, "post", post)
-    monkeypatch.setattr(llm.time, "sleep", lambda s: None)
-    return calls, replies
 
 
 def chat_reply(content, finish_reason="stop", **message) -> httpx.Response:

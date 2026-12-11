@@ -71,6 +71,7 @@ class ChatResponse(AskResponse):
     evidence: list[Evidence] = []
     timings_ms: dict[str, float] = {}
     usage: dict[str, float | int | str] = {}
+    images_read: list[str] = Field(default=[], description="figures whose picture the vision LLM was shown")
 
 
 class Health(BaseModel):
@@ -78,4 +79,5 @@ class Health(BaseModel):
     problem: str | None = None
     chunks: int = 0
     llm: str = ""
+    vision: str = Field(default="", description="the model that reads figure pictures, if any")
     index: dict = {}

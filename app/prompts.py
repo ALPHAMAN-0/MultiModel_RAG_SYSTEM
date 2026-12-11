@@ -22,7 +22,8 @@ not what the book says, then give what the book says (this is answerable).
 (for example "Table A.1.1").
 5. Figures: the figure description is a faithful reading of the drawing. For a decision \
 tree, walk the path from the root, stating each test and which branch it takes, and give \
-the leaf. Name the figure.
+the leaf. Name the figure. When the picture of a figure is attached, read the answer from \
+the picture itself and use the description as help; if they disagree, trust the picture.
 6. Calculations: NEVER do arithmetic yourself, not even a simple sum. Take the formula or \
 fitted model from the passages and write every arithmetic step in "calculation.steps" as \
 an expression. Expressions may use only numbers, + - * / ** ( ), names of earlier steps, \
@@ -57,8 +58,17 @@ def format_passages(hits: list[Hit]) -> str:
     return "\n\n".join(parts)
 
 
-def build_user_prompt(question: str, hits: list[Hit], history: list[tuple[str, str]] | None = None) -> str:
+def build_user_prompt(
+    question: str,
+    hits: list[Hit],
+    history: list[tuple[str, str]] | None = None,
+    images: list[tuple[str, int]] | None = None,
+) -> str:
+    """images: (label, passage number) of each figure picture attached to the message, in order."""
     sections = [f"Passages:\n\n{format_passages(hits)}"]
+    if images:
+        listed = "; ".join(f"image {n} is {label} (passage S{s})" for n, (label, s) in enumerate(images, 1))
+        sections.append(f"Pictures attached to this message, in order: {listed}.")
     if history:
         convo = "\n".join(f"User: {q}\nAssistant: {a[:400]}" for q, a in history)
         sections.append(

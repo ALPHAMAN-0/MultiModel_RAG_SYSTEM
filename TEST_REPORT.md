@@ -27,11 +27,13 @@ Each question has the expected answer, the expected page(s) and label, words tha
 Run it with `python -m eval.run_eval` (writes `eval/results.json` and `eval/results.md`) or
 `python -m eval.run_eval --retrieval-only` (no LLM key needed).
 
-There are also **99 unit and API tests** (`pytest`), which do not need a key: the required JSON
+There are also **120 unit and API tests** (`pytest`), which do not need a key: the required JSON
 format, empty / too long / wrong-type questions (422), LLM errors and bad LLM replies (503),
 a missing or unreadable PDF, unexpected errors (JSON 500, or an `error` event in the stream),
 the calculator (including attempts to make it hang), the chunker on the real PDF (15 tables,
-18 figures, 4 equations, 10 worked examples, none of them split) and chat history.
+18 figures, 4 equations, 10 worked examples, none of them split), chat history, and the multimodal
+part (picture search, which figure pictures are sent, the request format for each provider, and the
+fallback to text when a picture request fails or returns broken JSON).
 
 ## Results
 
@@ -45,6 +47,35 @@ the calculator (including attempts to make it hang), the chunker on the real PDF
 | calculation | 7 | 7 | 7 | 7 | 1.00 |
 | **all answerable** | **28** | **26 (93%)** | **28** | **28 (100%)** | **0.96** |
 
+### Picture search (measured 2026-12-11, no LLM involved)
+
+First the image model alone: each figure question compared only with the 18 figure pictures
+(no description, no text search).
+
+| model | right figure 1st | in top 3 | figure Qs best score | other Qs best score |
+|---|---|---|---|---|
+| CLIP ViT-B/32 | 5/7 | 7/7 | 0.30-0.34 | 0.19-0.33 |
+| nomic-embed-vision v1.5 (quantized) | 4/7 | 6/7 | 0.06-0.09 | 0.04-0.09 |
+| **jina-clip-v1** (chosen) | **6/7** | **7/7** | 0.19-0.28 | -0.01-0.25 |
+
+The scores of figure questions and other questions overlap for every model, so a picture match
+cannot decide alone; it is one more ranking in the fusion. Then the whole search with different
+weights for the picture ranking (a text ranking has weight 1):
+
+| picture weight | right page in top 6 | right page 1st | MRR | figure Qs: figure 1st | figures in the top 6 of non-figure Qs |
+|---|---|---|---|---|---|
+| 0 (text only) | 28/28 | 26/28 | 0.964 | 5/7 | 7 questions |
+| **0.2** (chosen) | **28/28** | **26/28** | **0.964** | **7/7** | 8 |
+| 0.3 | 28/28 | 25/28 | 0.946 | 7/7 | 9 |
+| 0.5 | 28/28 | 23/28 | 0.911 | 7/7 | 9 |
+| 1.0 | 28/28 | 22/28 | 0.893 | 7/7 | 15 |
+
+At 0.2 the figure itself is first for all 7 figure questions (F3's ROC figure and F6's
+gradient-descent figure used to come second), and no other number gets worse. Which pictures go to the vision model
+(a figure in the top 3 and within 0.05 of the best similarity): exactly the right figure for each of
+F1 to F7, plus the sigmoid plot for C4 and the gradient-descent plot for C5, and a nearby figure for
+three not-in-book questions (N2, N4, N7), which must still be refused.
+
 Not-in-book questions: the similarity gate (best cosine similarity < 0.50) stops **2 of 7** before
 the LLM (N1 France 0.40, N3 XGBoost 0.49). The other five are about machine learning and look
 similar to the book (0.59–0.72), so the LLM has to refuse them.
@@ -52,7 +83,12 @@ similar to the book (0.59–0.72), so the LLM has to refuse them.
 ### Answers (full pipeline with the LLM, measured 2026-12-11)
 
 Model: `nvidia/nemotron-3-ultra-550b-a55b` on the hosted NVIDIA NIM API, temperature 0, top 6
-chunks. Median time per question 2.4 s; about 2,200 prompt tokens and 100 answer tokens per LLM call.
+chunks, with the multimodal code (picture search on). **The vision model could not be used in this
+run:** NVIDIA's hosted API answered every request that carried a picture with `503 content safety
+screening is temporarily unavailable` (text requests worked). So each figure question first tried the
+vision model, got the 503, and was answered from the text passages; this run measures the fallback,
+not the vision answers. Median time per question 3.7 s (figure questions 4.4-10.3 s, because of the
+failed picture request first); about 2,200 prompt tokens and 80 answer tokens per LLM call.
 The grader is automatic (required words, cited page and label), and I also read every answer
 against the book, because a keyword check can pass a wrong answer (see mistake 2).
 
@@ -61,19 +97,25 @@ against the book, because a keyword check can pass a wrong answer (see mistake 2
 | text | 7 | 7 | 7 |
 | table | 7 | 7 | 7 |
 | figure | 7 | 7 | 7 |
-| calculation | 7 | 6 | 7 |
+| calculation | 7 | 5 | 7 |
 | not in book | 7 | 7 | 7 |
-| **total** | **35** | **34 (97%)** | **35 (100%)** |
+| **total** | **35** | **33 (94%)** | **35 (100%)** |
 
 All four of Mr. X's questions are answered correctly: TB1 (k-NN and kernel SVM, Table A.1.1),
 F1 (reject, Figure 7.1.1), C1 (179.5 thousand dollars, page 16) and TB2 (no, only lasso, Table 3.5.1).
-The table is the last of three runs; the full answers are in `eval/results.md` and `eval/results.json`.
+The table is the last of four runs; the full answers are in `eval/results.md` and `eval/results.json`.
 
 | Run | Code | Grader | Read by hand |
 |---|---|---|---|
 | 1 | first version | 34/35 | 33/35: C6 passed the grader but was wrong |
 | 2 | + book formula shown, honest calculation failures, citation fallback; C6 grading made strict | 33/35 | 32/35: C2 passed the grader but its first sentence was wrong |
-| 3 | + numbers the LLM computed itself are removed (mistake 2) | **34/35** | **34/35** |
+| 3 | + numbers the LLM computed itself are removed (mistake 2) | 34/35 | 34/35 |
+| 4 | + multimodal (picture search; the vision model was unavailable, so text fallback) | **33/35** | **33/35**: C3, and C6 used the rounded 1.5 (3.375) |
+
+C6 is not stable from run to run. Asking only C6 again, the multimodal code gave the right 3.32 in 4
+of 7 tries, and the previous prompt (without the sentence about pictures) in 2 of 3. In run 4 C6 got
+the same 6 passages in the same order as in run 3 and no picture, so the multimodal change did not
+cause it; the LLM chooses between two formulas the book gives (see mistake 2).
 
 The answers change a little between runs even at temperature 0, so one run is a sample, not a
 guarantee.
@@ -108,6 +150,11 @@ guarantee.
    put first ("Result (computed in Python): ... = 3.32"). In run 3 this removed the 3.375 sentence in
    C6, and in C2 a sentence whose numbers were right but were worked out by the LLM ("450 test
    positive"). The rule is strict on purpose: a shorter answer is better than a wrong number.
+
+   In run 4, C6 failed in a way this check cannot catch: the LLM took the book's rounded "about 1.5
+   per late payment" as the formula, and Python correctly computed 1.5^3 = 3.375. Both the formula
+   and the number come from the book, so nothing is invented; it is the less exact of the two formulas
+   the book gives (e^(0.4 × 3) = 3.32). This is the "LLM still chooses the formula" limit in the README.
 
 3. **The similarity gate cannot catch "in-domain" questions the book does not answer.**
    N2 (Adam's default learning rate) scores 0.71, N5 (dropout rate) 0.71 and N6 (silhouette

@@ -150,6 +150,7 @@ def create_app(pipeline: RAGPipeline | None = None, *, load_on_startup: bool = T
             problem=problem,
             chunks=len(p.store.chunks) if p else 0,
             llm=p.llm.name if p and p.llm else "",
+            vision=getattr(p.llm, "vision_name", "") if p and p.llm and p.settings.vision else "",
             index=p.store.meta if p else {},
         )
 

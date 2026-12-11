@@ -49,6 +49,7 @@ def chat_payload(result: AnswerResult, session_id: str | None) -> dict:
         "evidence": evidence,
         "timings_ms": result.timings_ms,
         "usage": result.usage,
+        "images_read": result.images,
     }
 
 

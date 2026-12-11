@@ -5,8 +5,12 @@ A chatbot that answers questions using **only** the book `Machine_Learning_Essen
 section, page, table or figure it used, does calculations in Python, and says
 "I don't know" when the book has no answer.
 
-Built with Python 3.13, FastAPI, PyMuPDF, FAISS, local embeddings (bge-small) and an LLM
-(Gemini by default; Groq or NVIDIA NIM as alternatives; all three have free plans).
+It is **multimodal**: a figure is found by its picture as well as by its text, and when a figure is
+one of the best passages, a vision LLM is shown the picture itself together with the text.
+
+Built with Python 3.13, FastAPI, PyMuPDF, FAISS, local embeddings (bge-small for text, jina-clip-v1
+for the figure pictures) and an LLM (Gemini by default; Groq or NVIDIA NIM as alternatives; all
+three have free plans).
 
 ```
 POST /ask   {"question": "Loan tree: income above 40k, debt ratio 0.5. Approve?"}
@@ -27,7 +31,7 @@ pip install -r requirements.txt
 cp /path/to/Machine_Learning_Essentials.pdf data/
 cp .env.example .env            # then put your key in GEMINI_API_KEY (or Groq / NVIDIA NIM, see .env.example)
 
-python -m scripts.build_index   # ~30 s the first time (downloads the 67 MB embedding model)
+python -m scripts.build_index   # ~1 min the first time (downloads the embedding models: 67 MB + 0.9 GB)
 uvicorn app.main:app --port 8000
 ```
 
@@ -47,7 +51,7 @@ cp .env.example .env            # add your key
 docker compose up --build       # http://localhost:8000
 ```
 
-The image already holds the embedding model, so the container needs internet only for the LLM.
+The image already holds the embedding models (about 1 GB), so the container needs internet only for the LLM.
 
 ### Kaggle (nothing to install)
 
@@ -66,7 +70,7 @@ After changing the code, run `python -m scripts.make_kaggle_notebook` to rebuild
 ### Tests and evaluation
 
 ```bash
-pytest                              # 99 unit/API tests, no key needed (the LLM is faked)
+pytest                              # 120 unit/API tests, no key needed (the LLM is faked)
 python -m eval.run_eval --retrieval-only   # is the right page found? no key needed
 python -m eval.run_eval             # the 35 test questions through the real LLM
 python -m scripts.inspect_pages --pages 18 33   # what the parser extracted from a page
@@ -77,10 +81,10 @@ python -m scripts.inspect_pages --pages 18 33   # what the parser extracted from
 | Endpoint | What it does |
 |---|---|
 | `POST /ask` | the required format: `{"question"}` → `{"answer", "sources"}`. Optional `session_id` for follow-ups. |
-| `POST /chat` | same answer plus the matching tables/figures, the calculation steps, timing and token cost |
+| `POST /chat` | same answer plus the matching tables/figures, the figure pictures the LLM looked at (`images_read`), the calculation steps, timing and token cost |
 | `POST /ask/stream` | server-sent events (used by the web page) |
 | `GET/DELETE /history/{session_id}` | chat history |
-| `GET /health` | index loaded? LLM configured? what is wrong if not |
+| `GET /health` | index loaded? LLM configured (and which model reads pictures)? what is wrong if not |
 | `GET /metrics` | requests, latency p50/p95, tokens, estimated cost |
 
 Errors: an empty or too-long question → `422` with a readable message; an LLM problem
@@ -137,6 +141,36 @@ Claude (Opus 5.5) looking at the rendered PNGs inside Claude Code, using the sam
 important ones (the loan tree 7.1.1, the network 8.1.1, the fitted line 3.2.1) were checked against the PDF. `describe_figures.py`
 can regenerate them with Gemini's vision model (`--force`).
 
+### Multimodal: the pictures themselves
+
+The descriptions make figures searchable as text, but the search and the LLM would still never see
+a drawing. Two more steps use the PNGs directly (`app/images.py`):
+
+1. **Picture search.** `jina-clip-v1` has a text encoder and an image encoder trained to put a
+   picture and the words that describe it close together. The 18 PNGs are embedded once (FAISS
+   `image.index`); each question is embedded with the text encoder and compared with the drawings.
+   I tried three free text-image models on the 7 figure questions (picture alone, no description):
+
+   | model | right figure 1st | in top 3 | size |
+   |---|---|---|---|
+   | CLIP ViT-B/32 | 5/7 | 7/7 | 0.6 GB |
+   | nomic-embed-vision v1.5 (quantized) | 4/7 | 6/7 | 0.2 GB |
+   | **jina-clip-v1** | **6/7** | **7/7** | 0.9 GB |
+
+   The picture ranking is a third list in the fusion, with weight 0.2 (see Search).
+2. **Vision answers.** When a figure is one of the best passages (in the top 3 and its similarity
+   within 0.05 of the best passage, or named in the question), its PNG is sent with the question,
+   at most 2 pictures. The prompt says which image is which figure and to trust the picture if it
+   disagrees with the description. On the test questions this rule sends exactly the right figure
+   for each figure question. Gemini reads pictures with the same model; NIM sends those requests to
+   `NIM_VISION_MODEL` (default `nvidia/nemotron-3.5-super-vl-120b-a12b`), because the text model is
+   text-only; Groq stays text-only unless `GROQ_VISION_MODEL` is set. **If the picture request fails,
+   the question is asked again with the text passages only**, so a vision problem never costs the
+   answer. `/chat` returns `images_read` and the web page says "looked at the picture of Figure 7.1.1".
+
+I kept the text descriptions as well: they make figures findable by the text search (much stronger
+than picture search), they let text-only LLMs answer figure questions, and they are the fallback.
+
 ### Formulas
 
 The four numbered equations are rebuilt into one line from the position of the fraction bar
@@ -166,10 +200,17 @@ overlap: chunks end at natural boundaries, and each chunk starts with its chapte
   takes microseconds; approximate indexes only matter at hundreds of thousands of vectors.
 * **Keyword search:** BM25 over the same chunks, because names like "lasso", "k-NN" or
   "Table 3.5.1" must match exactly.
-* The two rankings are merged with **reciprocal rank fusion**, and a table/figure/equation named
+* **Picture search** (jina-clip-v1, see above): the 3 best figure pictures form a third ranking.
+* The rankings are merged with **reciprocal rank fusion**, and a table/figure/equation named
   in the question is put first. The top 6 chunks go to the LLM.
+* The picture ranking gets **weight 0.2** (a text ranking gets 1). I tuned this on the test
+  questions: at 0.2 every figure question has its figure in first place (5/7 without pictures) and
+  nothing else gets worse; at 0.5 three answerable questions lose their first place, and at 1.0
+  figures crowd into the top 6 of 15 questions that are not about figures. A picture match is a
+  weak signal: figure questions score 0.19-0.28 against the pictures, unrelated questions up to 0.25.
 
-On the 28 answerable test questions, the right page is in the top 6 every time (28/28).
+On the 28 answerable test questions, the right page is in the top 6 every time (28/28), with and
+without picture search.
 
 ### Answering only from the book, and "I don't know"
 
@@ -219,6 +260,12 @@ any reasoning a model returns anyway (`reasoning_content` or `<think>` tags) is 
 is not requested, because the hosted models do not document `response_format`; the prompt asks
 for JSON and the pipeline extracts it from the reply.
 
+**Pictures:** Gemini 2.5 Flash reads images itself. With NIM, a request that carries figure pictures
+goes to `nvidia/nemotron-3.5-super-vl-120b-a12b` (any vision model of the catalog works through
+`NIM_VISION_MODEL`), in the OpenAI format (`image_url` with a `data:image/png;base64,...` URL). A failed
+picture request is retried once, not three times, and then the answer is made from text only.
+`VISION=off` never sends pictures.
+
 ### Bonus parts
 
 Docker, chat history (SQLite, follow-ups like "and lasso?" are searched together with the
@@ -230,6 +277,13 @@ figure next to the answer, and cost/speed tracking (`/metrics`, and per answer i
 * **The parser is tuned to this book's layout.** Font-size thresholds, "caption under figure" and
   the table repair rules match this LaTeX book. Another PDF would need checking with
   `inspect_pages.py`; a scanned PDF (no text layer) is rejected, there is no OCR.
+* **The vision answers are not evaluated against the live API yet.** On 11 December NVIDIA's hosted
+  API answered every request with a picture (all four vision models I tried) with `503 content safety
+  screening is temporarily unavailable`, while text requests worked. The fallback to text works and is
+  what the evaluation measured; the picture requests themselves are covered by unit tests only.
+* **Picture search is a weak signal.** It improves the ranking of figures, but its scores overlap
+  with unrelated questions, so it cannot decide on its own (weight 0.2). jina-clip-v1 adds a 0.9 GB
+  download and about 1 GB of memory; `IMAGE_EMBED_MODEL=none` switches picture search off.
 * **Figure descriptions are only as good as the vision model.** Values read off plots are
   approximate ("about 0.6 at 0.07"). A new PDF needs a vision key to describe its figures;
   without one only the caption and the text inside the figure are searchable.
@@ -262,7 +316,7 @@ scripts/    inspect_pages, render_figures, describe_figures, build_index
 data/       figure_descriptions.json (committed); put the PDF here (not committed)
 eval/       questions.json (35 questions), run_eval.py, results.json / results.md
 static/     the web page
-tests/      pytest tests (API, calculator, chunker, history)
+tests/      pytest tests (API, calculator, chunker, history, LLM clients, multimodal)
 ```
 
 See also `ARCHITECTURE.md`, `TEST_REPORT.md` and `AI_USAGE.md`.

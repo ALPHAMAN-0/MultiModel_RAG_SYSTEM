@@ -30,12 +30,16 @@ def main() -> None:
     for c in store.chunks:
         types[c.type] = types.get(c.type, 0) + 1
     print(f"{len(store.chunks)} chunks {types} -> {settings.index_dir}")
+    images = len(store.meta.get("image_chunks", []))
+    print(f"image search: {images} figure pictures embedded with {store.meta['image_model']}" if images
+          else "image search: off (IMAGE_EMBED_MODEL=none)")
 
     if args.query:
         for h in store.search(args.query, k=settings.top_k):
             c = h.chunk
+            picture = f" picture={h.image_similarity:.3f}" if h.image_similarity is not None else ""
             print(f"  {h.score:.4f} sim={h.similarity:.3f} bm25={h.bm25:5.1f} {c.id} p{c.page:<3} "
-                  f"{c.type:<8} {c.label or c.section}")
+                  f"{c.type:<8} {c.label or c.section}{picture}")
 
 
 if __name__ == "__main__":

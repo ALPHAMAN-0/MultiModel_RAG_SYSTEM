@@ -20,7 +20,7 @@ OUT = ROOT / "notebooks" / "kaggle_test.ipynb"
 # (heading, files) in the order the notebook writes them
 GROUPS = [
     ("The chatbot (`app/`)", [
-        "app/config.py", "app/text.py", "app/parser.py", "app/tables.py", "app/figures.py",
+        "app/config.py", "app/text.py", "app/parser.py", "app/tables.py", "app/figures.py", "app/images.py",
         "app/chunker.py", "app/store.py", "app/indexing.py", "app/llm.py", "app/prompts.py",
         "app/calculator.py", "app/schemas.py", "app/history.py", "app/metrics.py",
         "app/pipeline.py", "app/streaming.py", "app/main.py",
@@ -30,7 +30,7 @@ GROUPS = [
     ("Evaluation: 35 test questions and the grader (`eval/`)", ["eval/run_eval.py", "eval/questions.json"]),
     ("Unit tests (`tests/`)", [
         "pyproject.toml", "tests/conftest.py", "tests/test_api.py", "tests/test_calculator.py",
-        "tests/test_chunker.py", "tests/test_history.py", "tests/test_llm.py",
+        "tests/test_chunker.py", "tests/test_history.py", "tests/test_llm.py", "tests/test_multimodal.py",
     ]),
 ]
 # installed by the notebook; numpy, pydantic and uvicorn are left to Kaggle's own versions
@@ -82,11 +82,14 @@ search index, runs the unit tests, asks the chatbot questions of every kind (tex
 figures, formulas, calculations, and questions the book cannot answer) and calls the API the way
 a client would.
 
+It is multimodal: the figures are searched as pictures too (jina-clip-v1), and when a figure is one
+of the best passages its picture is sent to a vision LLM with the question.
+
 **Before you click *Run All*** (once):
 
 1. **Turn Internet on:** right-hand panel, *Session options*, *Internet* on. Kaggle needs a
-   phone-verified account for this. It is used to install packages, download the embedding model
-   (67 MB) and call the LLM.
+   phone-verified account for this. It is used to install packages, download the embedding models
+   (67 MB for text, 0.9 GB for the pictures) and call the LLM.
 2. **Add the book:** right-hand panel, *Add Input*, *Upload*, drop `Machine_Learning_Essentials.pdf`
    and create the dataset (keep it private). The notebook finds the PDF anywhere under `/kaggle/input`.
 3. **Add your LLM key:** menu *Add-ons*, *Secrets*, *Add secret*, and tick the secret so this
@@ -231,10 +234,11 @@ SEARCH_CELL = """
 def show_search(query, k=6):
     hits = store.search(query, k=k)
     print("Q:", query)
-    print(f"{'#':<3}{'sim':>6}{'bm25':>7}  {'page':<5}{'type':<8}source")
+    print(f"{'#':<3}{'sim':>6}{'bm25':>7}{'picture':>9}  {'page':<5}{'type':<8}source")
     for i, h in enumerate(hits, 1):
         c = h.chunk
-        print(f"{i:<3}{h.similarity:>6.3f}{h.bm25:>7.1f}  {c.page:<5}{c.type:<8}{c.label or c.section}")
+        pic = f"{h.image_similarity:.3f}" if h.image_similarity is not None else "-"
+        print(f"{i:<3}{h.similarity:>6.3f}{h.bm25:>7.1f}{pic:>9}  {c.page:<5}{c.type:<8}{c.label or c.section}")
     best = max(h.similarity for h in hits)
     gated = best < settings.min_similarity and not any(h.forced for h in hits)
     verdict = "below the gate: 'I don't know' without calling the LLM" if gated else "goes to the LLM"
@@ -263,6 +267,8 @@ from app.pipeline import RAGPipeline
 try:
     llm = make_llm(settings)
     print("LLM:", llm.name)
+    vision = getattr(llm, "vision_name", "") if settings.vision else ""
+    print("Figure pictures read by:", vision or "nobody (text only)")
 except LLMError as exc:
     llm = None
     print("No LLM:", exc)
@@ -299,6 +305,8 @@ def ask(question, session_id=None, show_figures=True):
             print("  ", line)  # the calculator's working keeps its indentation
         else:
             print(textwrap.fill(line, 100, initial_indent="   ", subsequent_indent="   "))
+    if r.images:
+        print("\\n   (the LLM looked at the picture of", ", ".join(r.images) + ")")
     print("\\nSources:" if r.sources else "\\nSources: none")
     for s in r.sources:
         print(f"   - {s['label'] or s['type']} | {s['section']} | page {s['page']}")
@@ -405,14 +413,16 @@ def build() -> dict:
              "-p no:cacheprovider -p no:warnings"),
         md("## 5. Build the index\n\n"
            "PDF → text blocks, tables, figures and formulas → chunks → embeddings (`bge-small`, on CPU) → "
-           "FAISS index, plus a BM25 keyword index. The first run downloads the embedding model (67 MB)."),
+           "FAISS index, plus a BM25 keyword index. The 18 figure pictures are embedded too (`jina-clip-v1`, "
+           "a text-image model). The first run downloads the embedding models (67 MB + 0.9 GB)."),
         code(BUILD_CELL),
         md("## 6. Look inside: what the parser made of a table, a figure and the formulas"),
         code(TABLE_CELL),
         code(FIGURE_CELL),
         code(FORMULA_CELL),
         md("## 7. Search only (no LLM)\n\n"
-           "Hybrid search: FAISS (meaning) and BM25 (exact words) merged with reciprocal rank fusion. "
+           "Hybrid search: FAISS (meaning), BM25 (exact words) and the figure pictures (`picture` = "
+           "similarity between the question and the drawing) merged with reciprocal rank fusion. "
            "`sim` is the cosine similarity used by the \"I don't know\" gate: when the best `sim` is below "
            "0.50 and no table or figure is named, the answer is \"I don't know\" without calling the LLM."),
         code(SEARCH_CELL),
@@ -422,7 +432,8 @@ def build() -> dict:
            "(expected for N1, the capital of France)."),
         code(RETRIEVAL_CELL),
         md("## 9. Ask the chatbot\n\n"
-           "`ask()` runs the full pipeline: search → \"I don't know\" gate → LLM (JSON reply) → Python "
+           "`ask()` runs the full pipeline: search → \"I don't know\" gate → LLM (JSON reply; a vision "
+           "model also gets the picture of a figure that is one of the best passages) → Python "
            "calculator → sources. Needs the key from step 2."),
         code(ASK_CELL),
     ]

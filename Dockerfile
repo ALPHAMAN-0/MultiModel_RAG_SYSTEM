@@ -11,8 +11,12 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 
-# Download the embedding model at build time, so the container starts without internet.
-RUN python -c "from fastembed import TextEmbedding; TextEmbedding('BAAI/bge-small-en-v1.5', cache_dir='/app/models')"
+# Download the embedding models at build time, so the container starts without internet:
+# bge-small for the text, jina-clip-v1 (text + image encoder, ~0.9 GB) for the figure pictures.
+RUN python -c "from fastembed import TextEmbedding, ImageEmbedding; \
+TextEmbedding('BAAI/bge-small-en-v1.5', cache_dir='/app/models'); \
+TextEmbedding('jinaai/jina-clip-v1', cache_dir='/app/models'); \
+ImageEmbedding('jinaai/jina-clip-v1', cache_dir='/app/models')"
 
 COPY app ./app
 COPY scripts ./scripts

@@ -17,7 +17,7 @@
     },
     "calculation": {
       "questions": 7,
-      "answer_ok": 6,
+      "answer_ok": 5,
       "source_ok": 7
     },
     "not_in_book": {
@@ -27,7 +27,7 @@
     },
     "total": {
       "questions": 35,
-      "answer_ok": 34,
+      "answer_ok": 33,
       "source_ok": 35
     }
   },
@@ -37,7 +37,7 @@
       "category": "text",
       "question": "What is the difference between a parameter and a hyperparameter?",
       "expected_answer": "A parameter is learned automatically from the training data (e.g. weights of a linear model, split points of a tree). A hyperparameter is chosen by the practitioner before training (e.g. number of neighbours, tree depth, penalty strength) and is chosen on validation data, never on test data. (1.6, p. 8)",
-      "answer": "A parameter is an internal setting of a model whose value is learned automatically from the training data (e.g., weights of a linear model or split points of a decision tree). A hyperparameter is a setting chosen by the practitioner before training begins that controls the learning process or the flexibility of the model (e.g., number of neighbours, tree depth, penalty strength). Hyperparameters are chosen by comparing performance on held-out validation data, never on the final test data.",
+      "answer": "A parameter is an internal setting of a model whose value is learned automatically from the training data (e.g., weights of a linear model or split points of a decision tree). A hyperparameter is a setting chosen by the practitioner before training begins that controls the learning process or the flexibility of the model (e.g., number of neighbours, depth of a tree, strength of a penalty). Hyperparameters are chosen by comparing performance on held-out validation data, never on the final test data.",
       "sources": [
         {
           "section": "1.6 Parameters and Hyperparameters",
@@ -60,17 +60,18 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 4.96,
+      "seconds": 6.34,
       "timings_ms": {
-        "retrieval": 12.8,
-        "llm": 4527.0,
-        "total": 4540.2
+        "retrieval": 182.6,
+        "llm": 4239.1,
+        "total": 4423.9
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 1931,
-        "output_tokens": 119,
-        "cost_usd": 0.000877
+        "input_tokens": 1962,
+        "output_tokens": 123,
+        "cost_usd": 0.000896,
+        "pictures": []
       }
     },
     {
@@ -101,17 +102,18 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 2.36,
+      "seconds": 1.7,
       "timings_ms": {
-        "retrieval": 16.8,
-        "llm": 2346.4,
-        "total": 2363.5
+        "retrieval": 199.1,
+        "llm": 1497.9,
+        "total": 1697.4
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 1750,
+        "input_tokens": 1781,
         "output_tokens": 81,
-        "cost_usd": 0.000727
+        "cost_usd": 0.000737,
+        "pictures": []
       }
     },
     {
@@ -132,9 +134,9 @@
         36,
         36,
         36,
+        36,
         35,
-        37,
-        36
+        37
       ],
       "answer_ok": true,
       "source_ok": true,
@@ -142,17 +144,18 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 1.24,
+      "seconds": 3.1,
       "timings_ms": {
-        "retrieval": 16.5,
-        "llm": 1220.3,
-        "total": 1236.9
+        "retrieval": 136.5,
+        "llm": 2964.2,
+        "total": 3101.0
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 2228,
+        "input_tokens": 2259,
         "output_tokens": 55,
-        "cost_usd": 0.000806
+        "cost_usd": 0.000815,
+        "pictures": []
       }
     },
     {
@@ -160,17 +163,11 @@
       "category": "text",
       "question": "Why is Naive Bayes usually poorly calibrated?",
       "expected_answer": "Because it treats correlated clues as independent evidence, it tends to be overconfident (it ranks well but its probabilities are poorly calibrated). (6.2, p. 31)",
-      "answer": "Naïve Bayes is usually poorly calibrated because it treats correlated clues as independent evidence, which makes it overconfident. The book states that probability calibration is the agreement between a model's stated probabilities and actual outcome frequencies, and Naïve Bayes tends to be overconfident due to the naïve independence assumption.",
+      "answer": "Naïve Bayes is usually poorly calibrated because it treats correlated clues as independent evidence, which makes it overconfident. The book states that probability calibration is the agreement between a model's stated probabilities and actual outcome frequencies, and that Naïve Bayes tends to be overconfident due to the independence assumption.",
       "sources": [
         {
           "section": "6.2 Naïve Bayes",
           "page": 31,
-          "type": "text",
-          "label": ""
-        },
-        {
-          "section": "6.2 Naïve Bayes",
-          "page": 30,
           "type": "text",
           "label": ""
         }
@@ -189,17 +186,18 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 5.15,
+      "seconds": 3.57,
       "timings_ms": {
-        "retrieval": 19.8,
-        "llm": 5129.6,
-        "total": 5149.5
+        "retrieval": 125.7,
+        "llm": 3448.8,
+        "total": 3574.7
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 1752,
-        "output_tokens": 92,
-        "cost_usd": 0.000756
+        "input_tokens": 1783,
+        "output_tokens": 88,
+        "cost_usd": 0.000755,
+        "pictures": []
       }
     },
     {
@@ -230,17 +228,18 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 1.25,
+      "seconds": 1.91,
       "timings_ms": {
-        "retrieval": 41.0,
-        "llm": 1213.7,
-        "total": 1254.8
+        "retrieval": 54.6,
+        "llm": 1858.0,
+        "total": 1912.8
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 1791,
+        "input_tokens": 1822,
         "output_tokens": 51,
-        "cost_usd": 0.000665
+        "cost_usd": 0.000674,
+        "pictures": []
       }
     },
     {
@@ -271,17 +270,18 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 7.34,
+      "seconds": 3.02,
       "timings_ms": {
-        "retrieval": 21.8,
-        "llm": 7320.0,
-        "total": 7342.0
+        "retrieval": 48.9,
+        "llm": 2967.0,
+        "total": 3016.1
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 2009,
+        "input_tokens": 2040,
         "output_tokens": 74,
-        "cost_usd": 0.000788
+        "cost_usd": 0.000797,
+        "pictures": []
       }
     },
     {
@@ -318,17 +318,18 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 3.02,
+      "seconds": 6.71,
       "timings_ms": {
-        "retrieval": 16.8,
-        "llm": 3005.9,
-        "total": 3022.8
+        "retrieval": 54.2,
+        "llm": 6652.6,
+        "total": 6707.1
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 1782,
+        "input_tokens": 1813,
         "output_tokens": 111,
-        "cost_usd": 0.000812
+        "cost_usd": 0.000821,
+        "pictures": []
       }
     },
     {
@@ -359,17 +360,18 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 3.52,
+      "seconds": 1.44,
       "timings_ms": {
-        "retrieval": 16.0,
-        "llm": 3501.6,
-        "total": 3517.9
+        "retrieval": 50.3,
+        "llm": 1389.1,
+        "total": 1439.6
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 2000,
+        "input_tokens": 2031,
         "output_tokens": 41,
-        "cost_usd": 0.000702
+        "cost_usd": 0.000712,
+        "pictures": []
       }
     },
     {
@@ -406,17 +408,18 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 2.19,
+      "seconds": 1.89,
       "timings_ms": {
-        "retrieval": 19.2,
-        "llm": 2165.5,
-        "total": 2184.9
+        "retrieval": 34.4,
+        "llm": 1851.9,
+        "total": 1886.4
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 1640,
+        "input_tokens": 1671,
         "output_tokens": 81,
-        "cost_usd": 0.000694
+        "cost_usd": 0.000704,
+        "pictures": []
       }
     },
     {
@@ -424,7 +427,7 @@
       "category": "table",
       "question": "What base learners do gradient boosting and bagging typically use?",
       "expected_answer": "Bagging / random forest typically uses deep trees; gradient boosting uses shallow trees (Table 7.2.1, p. 35).",
-      "answer": "Gradient boosting typically uses shallow trees, while bagging (including random forests) typically uses deep trees. This is shown in Table 7.2.1 on page 35.",
+      "answer": "Gradient boosting typically uses shallow trees, while bagging (including random forests) typically uses deep trees.",
       "sources": [
         {
           "section": "7.2 Ensemble Methods",
@@ -447,17 +450,18 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 2.11,
+      "seconds": 1.3,
       "timings_ms": {
-        "retrieval": 18.6,
-        "llm": 2087.2,
-        "total": 2106.0
+        "retrieval": 60.0,
+        "llm": 1238.3,
+        "total": 1298.5
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 2076,
-        "output_tokens": 63,
-        "cost_usd": 0.00078
+        "input_tokens": 2107,
+        "output_tokens": 46,
+        "cost_usd": 0.000747,
+        "pictures": []
       }
     },
     {
@@ -465,7 +469,7 @@
       "category": "table",
       "question": "Which activation function has an output range of -1 to 1?",
       "expected_answer": "tanh (Table 8.2.1, p. 40).",
-      "answer": "The tanh activation function has an output range of -1 to 1. This is shown in Table 8.2.1 on page 40.",
+      "answer": "The tanh activation function has an output range of -1 to 1. This is stated in Table 8.2.1 on page 40.",
       "sources": [
         {
           "section": "8.2 Activation Functions",
@@ -475,8 +479,8 @@
         }
       ],
       "retrieved_pages": [
-        40,
         39,
+        40,
         39,
         39,
         38,
@@ -488,17 +492,18 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 1.66,
+      "seconds": 1.77,
       "timings_ms": {
-        "retrieval": 17.5,
-        "llm": 1643.1,
-        "total": 1660.8
+        "retrieval": 60.1,
+        "llm": 1707.8,
+        "total": 1768.1
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 2631,
+        "input_tokens": 2662,
         "output_tokens": 59,
-        "cost_usd": 0.000937
+        "cost_usd": 0.000946,
+        "pictures": []
       }
     },
     {
@@ -518,9 +523,9 @@
       "retrieved_pages": [
         28,
         27,
+        27,
         48,
         47,
-        27,
         18
       ],
       "answer_ok": true,
@@ -529,17 +534,18 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 2.35,
+      "seconds": 2.54,
       "timings_ms": {
-        "retrieval": 30.6,
-        "llm": 2322.0,
-        "total": 2352.7
+        "retrieval": 38.1,
+        "llm": 2497.1,
+        "total": 2535.4
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 2663,
+        "input_tokens": 2694,
         "output_tokens": 56,
-        "cost_usd": 0.000939
+        "cost_usd": 0.000948,
+        "pictures": []
       }
     },
     {
@@ -547,7 +553,7 @@
       "category": "table",
       "question": "Which distance measure is typically used for documents and word embeddings?",
       "expected_answer": "Cosine distance (Table 6.1.1, p. 30).",
-      "answer": "Cosine distance is typically used for documents, word embeddings, and image embeddings.",
+      "answer": "Cosine distance is typically used for documents and word embeddings.",
       "sources": [
         {
           "section": "6.1 k-Nearest Neighbours",
@@ -576,17 +582,18 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 1.28,
+      "seconds": 3.9,
       "timings_ms": {
-        "retrieval": 19.4,
-        "llm": 1264.4,
-        "total": 1284.1
+        "retrieval": 52.7,
+        "llm": 3845.8,
+        "total": 3898.8
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 2216,
-        "output_tokens": 48,
-        "cost_usd": 0.000785
+        "input_tokens": 2247,
+        "output_tokens": 43,
+        "cost_usd": 0.000782,
+        "pictures": []
       }
     },
     {
@@ -594,7 +601,7 @@
       "category": "table",
       "question": "In the toy housing dataset, what is the area, age and price of house 3?",
       "expected_answer": "House 3: 65 m², 1 bedroom, 32 years old, 2.1 km from the centre, price 190 ($1000), i.e. $190,000 (Table 1.2.1, p. 6).",
-      "answer": "House 3 has an area of 65 m², an age of 32 years, and a price of $190,000. These values come directly from Table 1.2.1 on page 6.",
+      "answer": "House 3 has an area of 65 m², an age of 32 years, and a price of $190,000. These values are read directly from Table 1.2.1 on page 6.",
       "sources": [
         {
           "section": "1.2 Data, Features and Targets",
@@ -608,8 +615,8 @@
         16,
         19,
         5,
-        10,
-        40
+        29,
+        10
       ],
       "answer_ok": true,
       "source_ok": true,
@@ -617,17 +624,18 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 1.91,
+      "seconds": 1.95,
       "timings_ms": {
-        "retrieval": 22.4,
-        "llm": 1881.4,
-        "total": 1904.0
+        "retrieval": 65.5,
+        "llm": 1887.2,
+        "total": 1952.9
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 2235,
-        "output_tokens": 77,
-        "cost_usd": 0.000863
+        "input_tokens": 2522,
+        "output_tokens": 78,
+        "cost_usd": 0.000952,
+        "pictures": []
       }
     },
     {
@@ -635,7 +643,7 @@
       "category": "figure",
       "question": "Loan tree: income above 40k, debt ratio 0.5. Approve?",
       "expected_answer": "No, reject. Income above 40k -> yes -> 'Debt ratio above 0.45?' -> 0.5 is above 0.45 -> yes -> Reject (Figure 7.1.1, p. 33).",
-      "answer": "Reject. The tree in Figure 7.1.1 (page 33) routes an applicant with income above 40k to the \"Debt ratio above 0.45?\" node; since 0.5 is above 0.45, the \"yes\" branch is taken, leading to the leaf \"Reject\".",
+      "answer": "Reject. The tree routes an applicant with income above 40k to the \"Debt ratio above 0.45?\" node; since 0.5 is above 0.45, the \"yes\" branch is taken, leading to the leaf \"Reject\".",
       "sources": [
         {
           "section": "7.1 Decision Trees",
@@ -647,9 +655,9 @@
       "retrieved_pages": [
         33,
         33,
+        17,
         21,
         30,
-        34,
         34
       ],
       "answer_ok": true,
@@ -658,17 +666,18 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 3.67,
+      "seconds": 10.26,
       "timings_ms": {
-        "retrieval": 24.1,
-        "llm": 3644.7,
-        "total": 3668.9
+        "retrieval": 61.1,
+        "llm": 8158.2,
+        "total": 10255.5
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 2339,
-        "output_tokens": 102,
-        "cost_usd": 0.000957
+        "input_tokens": 2415,
+        "output_tokens": 88,
+        "cost_usd": 0.000945,
+        "pictures": []
       }
     },
     {
@@ -676,7 +685,7 @@
       "category": "figure",
       "question": "In the loan approval tree, what happens to an applicant whose income is not above 40k but who has a guarantor?",
       "expected_answer": "Approve: income above 40k -> no -> 'Has guarantor?' -> yes -> Approve (Figure 7.1.1, p. 33).",
-      "answer": "The applicant is approved. The tree's left branch (Income above 40k = no) leads to the question \"Has guarantor?\"; the \"yes\" branch from that node goes to the leaf \"Approve\".",
+      "answer": "The applicant is approved. The tree's left branch (Income above 40k = no) leads to the guarantor question, and the 'yes' branch from there goes to the Approve leaf.",
       "sources": [
         {
           "section": "7.1 Decision Trees",
@@ -699,17 +708,18 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 2.45,
+      "seconds": 5.45,
       "timings_ms": {
-        "retrieval": 20.6,
-        "llm": 2432.5,
-        "total": 2453.3
+        "retrieval": 71.9,
+        "llm": 2950.8,
+        "total": 5451.0
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 1948,
-        "output_tokens": 76,
-        "cost_usd": 0.000774
+        "input_tokens": 1979,
+        "output_tokens": 69,
+        "cost_usd": 0.000766,
+        "pictures": []
       }
     },
     {
@@ -727,8 +737,8 @@
         }
       ],
       "retrieved_pages": [
-        26,
         27,
+        26,
         28,
         34,
         27,
@@ -740,17 +750,18 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 1.9,
+      "seconds": 5.03,
       "timings_ms": {
-        "retrieval": 25.4,
-        "llm": 1875.7,
-        "total": 1901.4
+        "retrieval": 73.1,
+        "llm": 2786.8,
+        "total": 5029.0
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 2413,
+        "input_tokens": 2444,
         "output_tokens": 71,
-        "cost_usd": 0.000901
+        "cost_usd": 0.000911,
+        "pictures": []
       }
     },
     {
@@ -770,10 +781,10 @@
       "retrieved_pages": [
         16,
         15,
+        21,
+        39,
         17,
-        18,
-        16,
-        15
+        18
       ],
       "answer_ok": true,
       "source_ok": true,
@@ -781,17 +792,18 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 1.13,
+      "seconds": 10.01,
       "timings_ms": {
-        "retrieval": 21.0,
-        "llm": 1105.6,
-        "total": 1126.7
+        "retrieval": 61.9,
+        "llm": 7729.1,
+        "total": 10007.2
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 3040,
+        "input_tokens": 3759,
         "output_tokens": 60,
-        "cost_usd": 0.001062
+        "cost_usd": 0.001278,
+        "pictures": []
       }
     },
     {
@@ -822,17 +834,18 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 5.9,
+      "seconds": 5.53,
       "timings_ms": {
-        "retrieval": 22.7,
-        "llm": 5877.5,
-        "total": 5900.3
+        "retrieval": 52.1,
+        "llm": 2912.8,
+        "total": 5525.1
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 2156,
+        "input_tokens": 2187,
         "output_tokens": 60,
-        "cost_usd": 0.000797
+        "cost_usd": 0.000806,
+        "pictures": []
       }
     },
     {
@@ -840,7 +853,7 @@
       "category": "figure",
       "question": "In the gradient descent figure, what happens when the learning rate is 0.6 instead of 0.1?",
       "expected_answer": "With eta = 0.6 the steps zig-zag across the long, narrow valley; with 0.1 it converges smoothly to the minimum (Figure 2.3.1, p. 13).",
-      "answer": "With a learning rate of 0.6, gradient descent zig-zags across the long, narrow valley, overshooting to the opposite wall on each step so that the horizontal coordinate changes sign every iteration while the vertical coordinate shrinks quickly toward zero. With a learning rate of 0.1, the path converges smoothly without oscillation.",
+      "answer": "With a learning rate of 0.6, gradient descent zig-zags across the long, narrow valley, overshooting to the opposite wall on each step so that w1 changes sign every iteration while w2 shrinks quickly toward zero. With a learning rate of 0.1, the path converges smoothly without oscillation.",
       "sources": [
         {
           "section": "2.3 Optimisation",
@@ -863,17 +876,18 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 2.72,
+      "seconds": 8.66,
       "timings_ms": {
-        "retrieval": 23.4,
-        "llm": 2701.0,
-        "total": 2724.6
+        "retrieval": 69.9,
+        "llm": 5917.9,
+        "total": 8664.4
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 2220,
-        "output_tokens": 93,
-        "cost_usd": 0.000898
+        "input_tokens": 2251,
+        "output_tokens": 91,
+        "cost_usd": 0.000903,
+        "pictures": []
       }
     },
     {
@@ -904,17 +918,18 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 3.04,
+      "seconds": 4.42,
       "timings_ms": {
-        "retrieval": 26.5,
-        "llm": 3009.9,
-        "total": 3036.6
+        "retrieval": 51.0,
+        "llm": 2099.8,
+        "total": 4420.5
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 3663,
+        "input_tokens": 3694,
         "output_tokens": 62,
-        "cost_usd": 0.001254
+        "cost_usd": 0.001263,
+        "pictures": []
       }
     },
     {
@@ -945,17 +960,18 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 3.17,
+      "seconds": 5.24,
       "timings_ms": {
-        "retrieval": 18.8,
-        "llm": 3147.8,
-        "total": 3170.5
+        "retrieval": 57.1,
+        "llm": 5174.1,
+        "total": 5234.9
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 2125,
+        "input_tokens": 2156,
         "output_tokens": 196,
-        "cost_usd": 0.001128
+        "cost_usd": 0.001137,
+        "pictures": []
       }
     },
     {
@@ -963,7 +979,7 @@
       "category": "calculation",
       "question": "In the medical test example, what fraction of positive results are true cases if the disease affects 10% of people instead of 1%?",
       "expected_answer": "0.95 x 0.10 / (0.95 x 0.10 + 0.05 x 0.90) = 0.095 / 0.14 = about 0.68 (68%) (Bayes' theorem 2.2.1 and the medical test, p. 11).",
-      "answer": "Roughly 68% of positive results are true cases when the disease affects 10% of people.\n\nWorking (arithmetic done in Python, not by the LLM):\n  Formula from the book: PPV = (sensitivity × prevalence) / (sensitivity × prevalence + false_positive_rate × (1 − prevalence))\n  prevalence = 0.10 = 0.1\n  sensitivity = 0.95 = 0.95\n  false_positive_rate = 0.05 = 0.05\n  true_positives = sensitivity × prevalence = 0.095\n  false_positives = false_positive_rate × (1 − prevalence) = 0.045\n  total_positives = true_positives + false_positives = 0.14\n  ppv = true_positives / total_positives = 0.6786",
+      "answer": "About 68% of positive results are true cases when the disease affects 10% of the population. I used the same test characteristics (95% sensitivity, 5% false positive rate) and applied Bayes' rule with the new 10% prevalence.\n\nWorking (arithmetic done in Python, not by the LLM):\n  Formula from the book: PPV = (sensitivity × prevalence) / (sensitivity × prevalence + false_positive_rate × (1 − prevalence))\n  prevalence = 0.10 = 0.1\n  sensitivity = 0.95 = 0.95\n  false_positive_rate = 0.05 = 0.05\n  numerator = sensitivity × prevalence = 0.095\n  denominator = sensitivity × prevalence + false_positive_rate × (1 − prevalence) = 0.14\n  PPV = numerator / denominator = 0.6786",
       "sources": [
         {
           "section": "2.2 Probability and Uncertainty",
@@ -979,10 +995,10 @@
         }
       ],
       "retrieved_pages": [
+        27,
         11,
         14,
         26,
-        27,
         25,
         25
       ],
@@ -992,17 +1008,18 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 6.13,
+      "seconds": 6.94,
       "timings_ms": {
-        "retrieval": 25.8,
-        "llm": 6100.9,
-        "total": 6130.7
+        "retrieval": 71.6,
+        "llm": 6867.7,
+        "total": 6941.5
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 2159,
-        "output_tokens": 329,
-        "cost_usd": 0.00147
+        "input_tokens": 2190,
+        "output_tokens": 262,
+        "cost_usd": 0.001312,
+        "pictures": []
       }
     },
     {
@@ -1010,11 +1027,17 @@
       "category": "calculation",
       "question": "The fraud model's threshold is lowered and it now flags 300 transactions, 95 of them fraudulent. What are its precision and recall?",
       "expected_answer": "Precision = 95 / 300 = 0.317 (31.7%); recall = 95 / 100 = 0.95 (95%), since 100 of the 10 000 transactions are fraudulent (p. 26 and Table 5.3.2).",
-      "answer": "Precision = 95/300 ≈ 0.317 (31.7%). Recall cannot be computed from the information given because the total number of fraudulent transactions (TP + FN) is not stated. The book defines precision as TP/(TP+FP) and recall as TP/(TP+FN) in Table 5.3.2 (page 26). With TP = 95 and FP = 300 − 95 = 205, precision = 95/(95+205) = 95/300. Recall requires the number of false negatives, which is not provided.\n\nWorking (arithmetic done in Python, not by the LLM):\n  Formula from the book: Precision = TP / (TP + FP); Recall = TP / (TP + FN)\n  TP = 95 = 95 transactions\n  FP = 300 − 95 = 205 transactions\n  precision = 95 / (95 + (300 − 95)) = 0.3167 fraction",
+      "answer": "Precision is 31.7% and recall cannot be determined from the information given. The book defines precision as TP / (TP + FP) and recall as TP / (TP + FN) (Table 5.3.2, page 26). With 300 flagged transactions and 95 true frauds, TP = 95 and FP = 205, giving precision = 95 / 300. Recall requires the total number of actual frauds (TP + FN), which is not provided.\n\nWorking (arithmetic done in Python, not by the LLM):\n  Formula from the book: Precision = TP / (TP + FP)\n  TP = 95 = 95 transactions\n  FP = 300 − 95 = 205 transactions\n  precision = 95 / 300 = 0.3167 fraction",
       "sources": [
         {
           "section": "Chapter 5 Exercises",
           "page": 28,
+          "type": "text",
+          "label": ""
+        },
+        {
+          "section": "5.3 Measuring Classification Performance",
+          "page": 26,
           "type": "text",
           "label": ""
         },
@@ -1045,17 +1068,18 @@
       ],
       "banned_found": [],
       "error": null,
-      "seconds": 4.52,
+      "seconds": 4.53,
       "timings_ms": {
-        "retrieval": 20.0,
-        "llm": 4503.6,
-        "total": 4524.8
+        "retrieval": 77.8,
+        "llm": 4450.4,
+        "total": 4530.1
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 1869,
-        "output_tokens": 273,
-        "cost_usd": 0.001243
+        "input_tokens": 1900,
+        "output_tokens": 234,
+        "cost_usd": 0.001155,
+        "pictures": []
       }
     },
     {
@@ -1086,17 +1110,18 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 2.27,
+      "seconds": 6.56,
       "timings_ms": {
-        "retrieval": 20.3,
-        "llm": 2248.8,
-        "total": 2271.6
+        "retrieval": 64.2,
+        "llm": 3705.9,
+        "total": 6562.7
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 2657,
+        "input_tokens": 2688,
         "output_tokens": 136,
-        "cost_usd": 0.001137
+        "cost_usd": 0.001146,
+        "pictures": []
       }
     },
     {
@@ -1104,7 +1129,7 @@
       "category": "calculation",
       "question": "With gradient descent, a weight is 2.0, the learning rate is 0.1 and the gradient is 4. What is the new weight after one step?",
       "expected_answer": "new weight = 2.0 - 0.1 x 4 = 1.6 (Equation 2.3.1, p. 13).",
-      "answer": "The new weight is 1.6. I used the gradient-descent update rule from Equation 2.3.1 (page 13): new weights = old weights − learning rate × gradient.\n\nWorking (arithmetic done in Python, not by the LLM):\n  Formula from the book: new weights = old weights − learning rate × gradient\n  new_weight = 2.0 − 0.1 × 4 = 1.6",
+      "answer": "The new weight is 1.6. I used the gradient-descent update rule from Definition 2.3.2 (Equation 2.3.1, page 13): new weights = old weights − learning rate × gradient.\n\nWorking (arithmetic done in Python, not by the LLM):\n  Formula from the book: new weights = old weights − learning rate × gradient\n  new_weight = 2.0 − 0.1 × 4 = 1.6",
       "sources": [
         {
           "section": "2.3 Optimisation",
@@ -1127,17 +1152,18 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 2.8,
+      "seconds": 13.78,
       "timings_ms": {
-        "retrieval": 63.0,
-        "llm": 2731.5,
-        "total": 2795.3
+        "retrieval": 80.0,
+        "llm": 11012.2,
+        "total": 13780.5
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 2462,
-        "output_tokens": 114,
-        "cost_usd": 0.001024
+        "input_tokens": 2493,
+        "output_tokens": 122,
+        "cost_usd": 0.001053,
+        "pictures": []
       }
     },
     {
@@ -1145,7 +1171,7 @@
       "category": "calculation",
       "question": "In the credit model, late payments have a weight of 0.4. By what factor do 3 additional late payments multiply the odds of default?",
       "expected_answer": "Each unit adds 0.4 to the log-odds, so 3 add 1.2: odds multiply by e^1.2 = about 3.32 (worked example, 4.2, p. 21).",
-      "answer": "Result (computed in Python): three_units_multiplier = 3.32 factor. I used the logistic model interpretation from Section 4.2 (page 21): each unit increase in a feature multiplies the odds by exp(weight).\n\nWorking (arithmetic done in Python, not by the LLM):\n  Formula from the book: odds multiplier = exp(weight × Δx)\n  per_unit_multiplier = exp(0.4) = 1.492 factor\n  three_units_multiplier = per_unit_multiplier ^ 3 = 3.32 factor",
+      "answer": "Three additional late payments multiply the odds of default by about 3.375. The book states that each late payment multiplies the odds by about 1.5 (Section 4.2, page 21).\n\nWorking (arithmetic done in Python, not by the LLM):\n  Formula from the book: odds multiplier = 1.5^k\n  factor = 1.5^3 = 3.375 times",
       "sources": [
         {
           "section": "4.2 Training a Classifier",
@@ -1162,23 +1188,30 @@
         15,
         28
       ],
-      "answer_ok": true,
+      "answer_ok": false,
       "source_ok": true,
       "retrieval_ok": true,
-      "missing": [],
-      "banned_found": [],
+      "missing": [
+        [
+          "3.32"
+        ]
+      ],
+      "banned_found": [
+        "3.375"
+      ],
       "error": null,
-      "seconds": 3.41,
+      "seconds": 3.56,
       "timings_ms": {
-        "retrieval": 25.3,
-        "llm": 3379.0,
-        "total": 3405.9
+        "retrieval": 58.9,
+        "llm": 3495.6,
+        "total": 3555.9
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 1778,
-        "output_tokens": 150,
-        "cost_usd": 0.000908
+        "input_tokens": 1809,
+        "output_tokens": 115,
+        "cost_usd": 0.00083,
+        "pictures": []
       }
     },
     {
@@ -1186,14 +1219,8 @@
       "category": "calculation",
       "question": "Compute the F1 score of a model with precision 0.67 and recall 0.80.",
       "expected_answer": "F1 is the harmonic mean: 2 x 0.67 x 0.80 / (0.67 + 0.80) = about 0.729 (73%) (5.3, p. 26).",
-      "answer": "The F1 score is 0.7293. I used the harmonic mean formula for F1 from Definition 5.3.2 and Table 5.3.2 (page 26): F1 = 2 * precision * recall / (precision + recall).\n\nWorking (arithmetic done in Python, not by the LLM):\n  Formula from the book: F1 = 2 × precision × recall / (precision + recall)\n  f1 = 2 × 0.67 × 0.80 / (0.67 + 0.80) = 0.7293",
+      "answer": "The F1 score is 0.7293. I used the harmonic mean formula for F1 from Table 5.3.2 (page 26): F1 = 2 * precision * recall / (precision + recall), with precision = 0.67 and recall = 0.80.\n\nWorking (arithmetic done in Python, not by the LLM):\n  Formula from the book: F1 = 2 × precision × recall / (precision + recall)\n  numerator = 2 × 0.67 × 0.80 = 1.072\n  denominator = 0.67 + 0.80 = 1.47\n  f1 = numerator / denominator = 0.7293",
       "sources": [
-        {
-          "section": "5.3 Measuring Classification Performance",
-          "page": 26,
-          "type": "text",
-          "label": ""
-        },
         {
           "section": "5.3 Measuring Classification Performance",
           "page": 26,
@@ -1206,8 +1233,8 @@
         26,
         26,
         28,
-        28,
-        27
+        27,
+        28
       ],
       "answer_ok": true,
       "source_ok": true,
@@ -1215,17 +1242,18 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 3.56,
+      "seconds": 3.34,
       "timings_ms": {
-        "retrieval": 18.1,
-        "llm": 3544.2,
-        "total": 3564.0
+        "retrieval": 47.5,
+        "llm": 3291.1,
+        "total": 3339.1
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 2185,
-        "output_tokens": 151,
-        "cost_usd": 0.001033
+        "input_tokens": 2216,
+        "output_tokens": 194,
+        "cost_usd": 0.00115,
+        "pictures": []
       }
     },
     {
@@ -1236,12 +1264,12 @@
       "answer": "I don't know. The book does not cover this question.",
       "sources": [],
       "retrieved_pages": [
+        29,
         26,
+        36,
         47,
         39,
-        34,
-        40,
-        39
+        34
       ],
       "answer_ok": true,
       "source_ok": true,
@@ -1249,13 +1277,15 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 0.02,
+      "seconds": 0.05,
       "timings_ms": {
-        "retrieval": 18.886375000874978,
+        "retrieval": 51.17787500057602,
         "llm": 0.0,
-        "total": 18.9
+        "total": 51.2
       },
-      "usage": {}
+      "usage": {
+        "pictures": []
+      }
     },
     {
       "id": "N2",
@@ -1278,17 +1308,18 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 3.32,
+      "seconds": 4.83,
       "timings_ms": {
-        "retrieval": 18.6,
-        "llm": 3300.6,
-        "total": 3319.3
+        "retrieval": 54.9,
+        "llm": 2502.6,
+        "total": 4825.7
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 2438,
+        "input_tokens": 2469,
         "output_tokens": 43,
-        "cost_usd": 0.000839
+        "cost_usd": 0.000848,
+        "pictures": []
       }
     },
     {
@@ -1312,28 +1343,30 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 0.02,
+      "seconds": 0.06,
       "timings_ms": {
-        "retrieval": 24.1985829998157,
+        "retrieval": 64.26058299985016,
         "llm": 0.0,
-        "total": 24.2
+        "total": 64.3
       },
-      "usage": {}
+      "usage": {
+        "pictures": []
+      }
     },
     {
       "id": "N4",
       "category": "not_in_book",
       "question": "How does BERT use positional encodings?",
       "expected_answer": "I don't know - the book describes attention and transformers but not BERT or positional encodings.",
-      "answer": "I don't know. The book does not cover BERT or how it uses positional encodings.",
+      "answer": "I don't know. The book does not cover how BERT uses positional encodings.",
       "sources": [],
       "retrieved_pages": [
         30,
         37,
+        45,
         41,
         45,
-        13,
-        28
+        13
       ],
       "answer_ok": true,
       "source_ok": true,
@@ -1341,17 +1374,18 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 1.36,
+      "seconds": 3.23,
       "timings_ms": {
-        "retrieval": 13.4,
-        "llm": 1345.7,
-        "total": 1359.2
+        "retrieval": 29.2,
+        "llm": 1088.3,
+        "total": 3232.7
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 1887,
-        "output_tokens": 44,
-        "cost_usd": 0.000676
+        "input_tokens": 2477,
+        "output_tokens": 42,
+        "cost_usd": 0.000848,
+        "pictures": []
       }
     },
     {
@@ -1359,7 +1393,7 @@
       "category": "not_in_book",
       "question": "What dropout rate does the book recommend for convolutional networks?",
       "expected_answer": "I don't know - the book defines dropout (Definition 8.4.1) but recommends no rate.",
-      "answer": "I don't know. The book defines dropout as a regularisation technique that randomly switches off a fraction of units during training (Definition 8.4.1), but it does not specify a recommended dropout rate for convolutional networks.",
+      "answer": "I don't know. The book does not specify a recommended dropout rate for convolutional networks. It only defines dropout as a regularisation technique that randomly switches off a fraction of units during training (Definition 8.4.1, page 41).",
       "sources": [],
       "retrieved_pages": [
         41,
@@ -1375,17 +1409,18 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 2.18,
+      "seconds": 3.67,
       "timings_ms": {
-        "retrieval": 15.8,
-        "llm": 2168.8,
-        "total": 2184.8
+        "retrieval": 62.1,
+        "llm": 3611.4,
+        "total": 3673.6
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 2801,
-        "output_tokens": 73,
-        "cost_usd": 0.001023
+        "input_tokens": 2832,
+        "output_tokens": 79,
+        "cost_usd": 0.001047,
+        "pictures": []
       }
     },
     {
@@ -1396,8 +1431,8 @@
       "answer": "I don't know the mathematical formula for the silhouette score. The book mentions the silhouette score in Section 9.1 (page 44) as a measure of how much closer each example is to its own cluster than to the nearest other cluster, but it does not provide the mathematical formula.",
       "sources": [],
       "retrieved_pages": [
-        44,
         25,
+        44,
         2,
         26,
         26,
@@ -1409,17 +1444,18 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 1.88,
+      "seconds": 2.07,
       "timings_ms": {
-        "retrieval": 18.7,
-        "llm": 1864.0,
-        "total": 1882.8
+        "retrieval": 48.9,
+        "llm": 2022.6,
+        "total": 2071.6
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 2067,
+        "input_tokens": 2098,
         "output_tokens": 86,
-        "cost_usd": 0.000835
+        "cost_usd": 0.000844,
+        "pictures": []
       }
     },
     {
@@ -1434,8 +1470,8 @@
         40,
         48,
         24,
-        7,
-        41
+        27,
+        7
       ],
       "answer_ok": true,
       "source_ok": true,
@@ -1443,17 +1479,18 @@
       "missing": [],
       "banned_found": [],
       "error": null,
-      "seconds": 1.33,
+      "seconds": 5.75,
       "timings_ms": {
-        "retrieval": 7.0,
-        "llm": 1320.7,
-        "total": 1327.7
+        "retrieval": 54.1,
+        "llm": 3382.2,
+        "total": 5748.9
       },
       "usage": {
         "model": "nvidia/nemotron-3-ultra-550b-a55b",
-        "input_tokens": 2344,
+        "input_tokens": 2597,
         "output_tokens": 47,
-        "cost_usd": 0.000821
+        "cost_usd": 0.000897,
+        "pictures": []
       }
     }
   ]

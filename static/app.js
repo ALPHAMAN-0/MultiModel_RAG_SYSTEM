@@ -69,7 +69,10 @@
   async function checkHealth() {
     try {
       const h = await (await fetch("/health", { cache: "no-store" })).json();
-      if (h.status === "ok") setPill("ok", "Ready", `Book index: ${fmtInt(h.chunks)} passages · LLM: ${h.llm}`);
+      if (h.status === "ok") {
+        const vision = h.vision ? ` · pictures read by: ${h.vision}` : "";
+        setPill("ok", "Ready", `Book index: ${fmtInt(h.chunks)} passages · LLM: ${h.llm}${vision}`);
+      }
       else setPill("degraded", "Degraded", h.problem || "Part of the chatbot is not configured");
     } catch {
       setPill("down", "Offline", "The server cannot be reached");
@@ -227,6 +230,8 @@
     const parts = [
       t.retrieval != null && `retrieval ${fmtMs(t.retrieval)}`,
       t.llm > 0 ? `LLM ${fmtMs(t.llm)}` : "no LLM call",
+      Array.isArray(data.images_read) && data.images_read.length > 0 &&
+        `looked at the picture of ${data.images_read.map(String).join(", ")}`,
       tokens > 0 && `${fmtInt(tokens)} tokens`,
       u.cost_usd != null && fmtCost(u.cost_usd),
     ];
