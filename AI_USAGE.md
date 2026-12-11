@@ -1,11 +1,9 @@
 # How I used AI
 
-> Parts in **[brackets]** are for me to fill in before submitting. The two rejected ideas below were
-> turned down during the AI session; **[confirm I agree with the reasons, or replace them with my own]**.
-
 ## Tools
 
-* **Claude Code** (model: Claude Opus 5.5) in the terminal, with the **ECC plugin**:
+* **Claude Code** (model: Claude Opus 5.5) in the terminal, with the **ECC plugin**. I gave it the
+  task PDF and asked it to solve the task with the ECC agents and skills:
   * skill `fastapi-patterns` (app factory, lifespan, dependency injection for tests);
   * review agents `rag-pipeline-reviewer`, `fastapi-reviewer` and `security-reviewer`, each run
     once on the finished code;
@@ -13,16 +11,21 @@
 * **Claude's vision** (inside Claude Code) to write the 18 figure descriptions in
   `data/figure_descriptions.json`, by looking at the PNGs rendered from the PDF.
   `scripts/describe_figures.py` does the same with Gemini's vision model, using the same prompt.
-* **Gemini 2.5 Flash**, Groq Llama 3.3 70B or **NVIDIA NIM** (`nvidia/nemotron-3-ultra-550b-a55b`) is the LLM the chatbot itself uses to answer. The evaluation in TEST_REPORT.md was run with NVIDIA NIM.
+* **Claude Code as a teacher**: it explained how the application works, and traced real questions
+  through every step for me (search, the "I don't know" gate, the LLM's JSON reply, the Python
+  calculator, the sources).
+* The chatbot itself uses **NVIDIA NIM** (`nvidia/nemotron-3-ultra-550b-a55b`) to answer; Gemini 2.5
+  Flash and Groq Llama 3.3 70B also work. The evaluation in TEST_REPORT.md was run with NVIDIA NIM.
 * For the multimodal part the chatbot also uses **jina-clip-v1** (local text-image embeddings, for
   picture search) and a vision LLM (`nvidia/nemotron-3.5-super-vl-120b-a12b` on NIM, or Gemini itself).
+* Claude Code also wrote the first draft of this file, from the history of my sessions.
 
 ## What the AI wrote
 
-Almost all of the code and the first drafts of the four documents were written by Claude Code:
-the PDF parser, table repair, figure detection, chunker, search, prompt, calculator, API, tests,
-evaluation questions and web page. The design came from going through the PDF page by page with
-the AI. It looked at what PyMuPDF extracts, found the problems (tables broken into rows, figure
+Claude Code wrote almost all of the code and the first drafts of the four documents: the PDF
+parser, table repair, figure detection, chunker, search, prompt, calculator, API, tests, evaluation
+questions, web page and the Kaggle notebook. The design came from going through the PDF page by page
+with the AI. It looked at what PyMuPDF extracts, found the problems (tables broken into rows, figure
 labels mixed into paragraphs, split fractions, floats printed in the wrong section) and fixed them
 one at a time, checking each fix on the real pages.
 
@@ -31,10 +34,29 @@ picture search with jina-clip-v1, sending figure pictures to a vision LLM, and t
 (`app/images.py` and changes in `store.py`, `llm.py`, `pipeline.py`). It compared three image models
 and tuned the fusion weight on the test questions before choosing (TEST_REPORT.md).
 
-**[What I did myself: e.g. which parts I read line by line, what I changed, which answers I
-checked against the book, the demo video, rewriting these documents in my own words.]**
+## What I did myself
 
-## One AI idea I rejected
+My part was planning, deciding, testing and checking, not typing the code:
+
+* **I started from a plan.** Before any code, I gave Claude Code a repository layout, file by file,
+  with the job of each file (parser, tables, figures, chunker, store, prompts, calculator, pipeline)
+  and where each bonus part goes (Docker, chat history, streaming, web page, figure PNGs, cost
+  tracking), together with the task.
+* **I chose the LLM.** I decided to use NVIDIA NIM, created the key on build.nvidia.com and set it up
+  in `.env` (never committed). The evaluation runs on it.
+* **I asked for a Kaggle notebook**, so the whole project can be tested in one place without any
+  setup, and asked for a check of the finished project against every point of the task PDF. That
+  check found what was still missing.
+* **I made sure I understand it.** I ran the application and had each step explained on real
+  questions (the house price, the loan tree, the capital of France): which chunks the search finds
+  and why, why the gate stops off-topic questions without an LLM call, why the LLM writes
+  `{{price}}` instead of a number, and how `S2` becomes a section and page in the sources.
+* **I asked whether it was really multimodal.** It was only partly (the figures were turned into
+  text), so I asked for full multimodal RAG. It was built on a separate branch, so the working
+  version stayed safe until the new one was tested.
+* I also looked into hosting the chatbot online for free (Hugging Face).
+
+## One AI idea I did not use
 
 The RAG review agent suggested a hard "out-of-vocabulary" gate: if a distinctive word in the
 question appears nowhere in the book, answer "I don't know" without asking the LLM. It named
