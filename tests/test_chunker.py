@@ -9,7 +9,7 @@ from __future__ import annotations
 import pytest
 
 from app.chunker import chunk_document
-from app.parser import PDFReadError, open_pdf, parse_pdf
+from app.parser import PDFReadError, open_pdf, parse_pdf, printed_page_label
 from app.tables import _build
 from app.text import join_wrapped
 from tests.conftest import PDF, needs_pdf
@@ -49,6 +49,30 @@ def test_finds_every_table_figure_and_equation(doc):
 def test_labels_link_to_section_and_page(chunks, label, section, page):
     c = next(c for c in chunks if c.label == label)
     assert (c.section, c.page) == (section, page)
+
+
+@needs_pdf
+@pytest.mark.parametrize(
+    "label, pdf_page, printed",
+    [("Table 1.3.1", 7, 3), ("Figure 7.1.1", 33, 29), ("Table A.1.1", 47, 43)],
+)
+def test_chunks_cite_the_page_printed_in_the_book(chunks, label, pdf_page, printed):
+    # the cover, preface and contents come first: PDF page 33 is printed page 29
+    c = next(c for c in chunks if c.label == label)
+    assert (c.page, c.printed_page) == (pdf_page, printed)
+    assert c.text.splitlines()[0].endswith(f"| page {printed}]")  # the header the LLM reads
+
+
+@needs_pdf
+def test_the_preface_is_cited_with_its_roman_page_number(chunks):
+    preface = next(c for c in chunks if c.section == "Preface")
+    assert (preface.page, preface.printed_page) == (2, "ii")
+
+
+def test_printed_page_falls_back_to_the_pdf_page():
+    assert printed_page_label(["i", "ii", "1"], 3) == "1"
+    assert printed_page_label(["i", "ii", " "], 3) == "3"  # a page without a label
+    assert printed_page_label([], 7) == "7"  # a PDF without page labels
 
 
 @needs_pdf

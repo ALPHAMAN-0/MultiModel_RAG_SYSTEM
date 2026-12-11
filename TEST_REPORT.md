@@ -21,33 +21,38 @@ Each question has the expected answer, the expected page(s) and label, words tha
 
 * **answer correct**: all required words present, no forbidden words; for "not in book" questions
   the answer must start with "I don't know" and `sources` must be empty;
-* **source correct**: a cited page is one of the expected pages;
+* **source correct**: a cited page is one of the expected pages. Pages are the numbers printed in
+  the book, as the answers cite them (Figure 7.1.1 is on printed page 29, PDF page 33);
 * **retrieval correct**: an expected page is among the 6 chunks sent to the LLM.
 
 Run it with `python -m eval.run_eval` (writes `eval/results.json` and `eval/results.md`) or
 `python -m eval.run_eval --retrieval-only` (no LLM key needed).
 
-There are also **127 unit and API tests** (`pytest`), which do not need a key: the required JSON
+There are also **136 unit and API tests** (`pytest`), which do not need a key: the required JSON
 format, empty / too long / wrong-type questions (422), LLM errors and bad LLM replies (503),
 a missing or unreadable PDF, a question about a table the book does not have, unexpected errors
 (JSON 500, or an `error` event in the stream), the calculator (including attempts to make it
 hang), the chunker on the real PDF (15 tables, 18 figures, 4 equations, 10 worked examples, none of
-them split), chat history, and the multimodal
+them split, and each cited by its printed page), chat history, and the multimodal
 part (picture search, which figure pictures are sent, the request format for each provider, the
 fallback to text when a picture request fails or returns broken JSON, figure PNGs rendered again
 when a saved index is loaded without them, and an image model that cannot load).
 
 ## Results
 
-### Retrieval (measured 2026-12-09, no LLM involved)
+### Retrieval (measured 2026-12-11 with picture search and printed page numbers, no LLM involved)
 
 | Category | Questions | Right page ranked 1st | in top 3 | in top 6 | MRR |
 |---|---|---|---|---|---|
 | text | 7 | 6 | 7 | 7 | 0.93 |
 | table | 7 | 7 | 7 | 7 | 1.00 |
-| figure | 7 | 6 | 7 | 7 | 0.93 |
-| calculation | 7 | 7 | 7 | 7 | 1.00 |
+| figure | 7 | 7 | 7 | 7 | 1.00 |
+| calculation | 7 | 6 | 7 | 7 | 0.93 |
 | **all answerable** | **28** | **26 (93%)** | **28** | **28 (100%)** | **0.96** |
+
+(The text-only search of 2026-12-09 had figure 6/7 and calculation 7/7 ranked first; picture search
+changed that, see the next table. Every chunk starts with a header that names its page; changing it
+from the PDF page to the printed page changed none of these numbers.)
 
 ### Picture search (measured 2026-12-11, no LLM involved)
 
@@ -99,20 +104,21 @@ against the book, because a keyword check can pass a wrong answer (see mistake 2
 | text | 7 | 7 | 7 |
 | table | 7 | 7 | 7 |
 | figure | 7 | 7 | 7 |
-| calculation | 7 | 5 | 7 |
+| calculation | 7 | 6 | 7 |
 | not in book | 7 | 7 | 7 |
-| **total** | **35** | **33 (94%)** | **35 (100%)** |
+| **total** | **35** | **34 (97%)** | **35 (100%)** |
 
 All four of Mr. X's questions are answered correctly: TB1 (k-NN and kernel SVM, Table A.1.1),
-F1 (reject, Figure 7.1.1), C1 (179.5 thousand dollars, page 16) and TB2 (no, only lasso, Table 3.5.1).
-The table is the last of four runs; the full answers are in `eval/results.md` and `eval/results.json`.
+F1 (reject, Figure 7.1.1), C1 (179.5 thousand dollars, page 12) and TB2 (no, only lasso, Table 3.5.1).
+The table is the last of five runs; the full answers are in `eval/results.md` and `eval/results.json`.
 
 | Run | Code | Grader | Read by hand |
 |---|---|---|---|
 | 1 | first version | 34/35 | 33/35: C6 passed the grader but was wrong |
 | 2 | + book formula shown, honest calculation failures, citation fallback; C6 grading made strict | 33/35 | 32/35: C2 passed the grader but its first sentence was wrong |
 | 3 | + numbers the LLM computed itself are removed (mistake 2) | 34/35 | 34/35 |
-| 4 | + multimodal (picture search; the vision model was unavailable, so text fallback) | **33/35** | **33/35**: C3, and C6 used the rounded 1.5 (3.375) |
+| 4 | + multimodal (picture search; the vision model was unavailable, so text fallback) | 33/35 | 33/35: C3, and C6 used the rounded 1.5 (3.375) |
+| 5 | + printed page numbers; two prompt rules for calculations (mistakes 1 and 2); vision still unavailable | **34/35** | **34/35**: C3 |
 
 C6 is not stable from run to run. Asking only C6 again, the multimodal code gave the right 3.32 in 4
 of 7 tries, and the previous prompt (without the sentence about pictures) in 2 of 3. In run 4 C6 got
@@ -130,11 +136,20 @@ guarantee.
    precision 31.7 % (right), but "recall cannot be calculated because the total number of
    fraudulent transactions is not stated". *Why:* not a search miss. The passage with the missing
    number ("A fraud detector is tested on 10 000 transactions, 100 of which are fraudulent", worked
-   example, page 26) was ranked 2nd and sent to the LLM. The question is Exercise 5.1, which says
+   example, page 22) was ranked 2nd and sent to the LLM. The question is Exercise 5.1, which says
    "the fraud model" and means that worked example, but the LLM did not connect the two. I tried
    one extra prompt rule ("a number the question leaves out comes from the example it refers to");
    the answer did not change in two tries, so I removed the rule again. At least the failure is the
    safe kind: the LLM refuses the part it cannot support instead of inventing a number.
+
+   Run 5 names the cause in the prompt: many questions are the book's own exercises, an exercise
+   about "the ... model" builds on the chapter's worked example about the same thing even when it
+   is named differently, and a changed threshold changes what is flagged, not how many true cases
+   exist. Asked 5 times each, C3 was right **0 of 5** times with the old prompt and **2 of 5** with
+   the new one (and wrong again in run 5), so the rule helps but is not reliable. In its last answer
+   the LLM even names the 100 frauds of the worked example, but "the exercise does not confirm that
+   the same dataset applies". The rule does not make it borrow numbers where it should not: asked
+   about a spam filter the book gives no numbers for, it still refused to give the recall.
 
 2. **C6 and C2: the LLM wrote its own number next to Python's correct one (fixed).** Rule 6 of the
    prompt says the LLM must write `{{step_name}}` and never a computed number, but sometimes it does
@@ -158,6 +173,16 @@ guarantee.
    and the number come from the book, so nothing is invented; it is the less exact of the two formulas
    the book gives (e^(0.4 × 3) = 3.32). This is the "LLM still chooses the formula" limit in the README.
 
+   Run 5 adds a prompt rule: compute with the exact rule, never build on a value the text rounds to
+   illustrate it ("about 1.5"), and plain mathematics (what a natural logarithm is) may be used to
+   apply a rule the passages state. The book's own definition ("the log-odds is the natural logarithm
+   of the odds", page 16) is usually not among the 6 passages for C6, which is why the LLM fell back
+   on the rounded 1.5. Asked 5 times each, C6 was right **2 of 5** times with the old prompt and
+   **5 of 5** with the new one; over all 11 runs with the new rule it was right 9 times. A new
+   question of the same kind (a weight of −0.7, two more years) got e^(−1.4) = 0.2466 in both
+   tries, but one of them also said "about 0.50" in a sentence: the number check lets it through
+   because 0.5 appears in another retrieved passage.
+
 3. **The similarity gate cannot catch "in-domain" questions the book does not answer.**
    N2 (Adam's default learning rate) scores 0.71, N5 (dropout rate) 0.71 and N6 (silhouette
    formula) 0.72, which is *higher* than the answerable question T2 (data leakage, 0.64). The
@@ -170,7 +195,7 @@ guarantee.
 
 4. **Exercises and summaries outrank the passage with the answer.** Exercise questions repeat the
    wording of a calculation question almost word for word, so they rank first: for C1 (house price)
-   Exercise 3.1 on page 19 is rank 1 and the worked example with the model (page 16) is rank 2; for
+   Exercise 3.1 on page 15 is rank 1 and the worked example with the model (page 12) is rank 2; for
    C3 Exercise 5.1 is rank 1. In the same way the Chapter 3 summary ("lasso also selects features")
    ranks above the Regularisation section for T7, and for F3 the ROC definition ranks above the
    figure that holds the two AUC values. In every case the right passage is still in the top 6, so

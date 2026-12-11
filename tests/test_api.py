@@ -14,7 +14,7 @@ from app.llm import LLMError
 from app.main import create_app
 from app.pipeline import RAGPipeline
 from app.store import unknown_labels
-from tests.conftest import FakeLLM, FakeStore
+from tests.conftest import FIGURE, TABLE, TEXT, FakeLLM, FakeStore
 
 
 def make_client(tmp_path, llm=None, store=None) -> tuple[TestClient, FakeLLM, FakeStore]:
@@ -160,6 +160,40 @@ def test_missing_citation_uses_the_page_the_answer_names(tmp_path):
     client, _, _ = make_client(tmp_path, llm=FakeLLM(reply))
     body = client.post("/ask", json={"question": "Which house-price model?"}).json()
     assert [s["page"] for s in body["sources"]] == [16]
+
+
+def test_sources_and_evidence_cite_the_page_printed_in_the_book(tmp_path):
+    # PDF page 33 is printed page 29; the preface is printed page ii
+    store = FakeStore([replace(FIGURE, page_label="29"), replace(TEXT, section="Preface", page=2, page_label="ii")])
+    reply = {"answerable": True, "answer": "Reject (Figure 7.1.1, page 29).", "calculation": None,
+             "sources": ["S1", "S2"]}
+    client, llm, _ = make_client(tmp_path, llm=FakeLLM(reply), store=store)
+    body = client.post("/chat", json={"question": "Loan tree: income 50k, debt 0.5?"}).json()
+    assert [s["page"] for s in body["sources"]] == [29, "ii"]
+    assert [e["page"] for e in body["evidence"]] == [29]
+    assert "Figure 7.1.1 | 7.1 Decision Trees | page 29 |" in llm.calls[0][1]  # what the LLM is shown
+
+
+def test_missing_citation_uses_the_printed_page_the_answer_names(tmp_path):
+    store = FakeStore([TABLE, replace(TEXT, page_label="12")])  # PDF page 16 is printed page 12
+    reply = {"answerable": True, "answer": "The model is on page 12.", "calculation": None, "sources": []}
+    client, _, _ = make_client(tmp_path, llm=FakeLLM(reply), store=store)
+    body = client.post("/ask", json={"question": "Which house-price model?"}).json()
+    assert [s["page"] for s in body["sources"]] == [12]
+
+
+def test_a_cited_printed_page_is_not_mistaken_for_an_invented_number(tmp_path):
+    store = FakeStore([TABLE, replace(TEXT, page_label="12")])
+    reply = {
+        "answerable": True,
+        "answer": "The price is {{price}} thousand dollars. I used the model from Section 3.2 (page 12).",
+        "calculation": {"formula": "40 + 2.1*area - 1.5*age",
+                        "steps": [{"name": "price", "expression": "40 + 2.1*70 - 1.5*5"}]},
+        "sources": ["S2"],
+    }
+    client, _, _ = make_client(tmp_path, llm=FakeLLM(reply), store=store)
+    answer = client.post("/ask", json={"question": "House: 70 m2, 5 years old. Price?"}).json()["answer"]
+    assert "I used the model from Section 3.2 (page 12)." in answer
 
 
 def test_not_ready_returns_503_and_health_degraded():

@@ -1,7 +1,9 @@
 """Read the whole PDF into an ordered list of blocks, tables and figures.
 
-Every block keeps its PDF page (1-48) and the section it belongs to, so each
-chunk built later can be cited as "3.5 Regularisation, page 18".
+Every block keeps its PDF page (1-48) and the section it belongs to. The page number
+printed in the book is a different one (the cover, preface and contents come first, so
+PDF page 18 is printed page 14): it is read from the PDF's page labels, and answers cite
+it, as in "3.5 Regularisation, page 14".
 
 What we recognise, from fonts and positions (checked page by page with
 scripts/inspect_pages.py):
@@ -66,6 +68,15 @@ class Document:
     figures: list[Figure]
     page_count: int
     path: Path
+    # the page number printed in the book for each PDF page: page_labels[0] is PDF page 1
+    page_labels: list[str] = field(default_factory=list)
+
+
+def printed_page_label(labels: list[str], pdf_page: int) -> str:
+    """'14' for PDF page 18, 'ii' in the preface; the PDF page itself when the PDF has no labels."""
+    if 1 <= pdf_page <= len(labels) and labels[pdf_page - 1].strip():
+        return labels[pdf_page - 1].strip()
+    return str(pdf_page)
 
 
 # --------------------------------------------------------------------------- open
@@ -333,7 +344,8 @@ def parse_pdf(path: Path) -> Document:
 
     _attach_equations(blocks)
     _fix_float_sections(blocks, section_titles)
-    return Document(blocks, tables, figures, doc.page_count, Path(path))
+    labels = [page.get_label() for page in doc]  # the book's own numbering: i-iv, then 1-44
+    return Document(blocks, tables, figures, doc.page_count, Path(path), labels)
 
 
 def _fix_float_sections(blocks: list[Block], section_titles: dict[str, str]) -> None:

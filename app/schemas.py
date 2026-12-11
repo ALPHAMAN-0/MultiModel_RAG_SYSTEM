@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -30,9 +30,14 @@ class AskRequest(BaseModel):
         return v
 
 
+# The page number printed in the book (PDF page 33 is printed page 29). A number for every
+# chapter and appendix page; the roman numeral for the front matter ("ii" in the preface).
+PrintedPage = Annotated[int, Field(ge=1)] | str
+
+
 class Source(BaseModel):
     section: str
-    page: int = Field(ge=1)
+    page: PrintedPage
     type: Literal["text", "table", "figure", "formula"]
     label: str = ""
 
@@ -56,7 +61,7 @@ class Evidence(BaseModel):
 
     label: str
     type: str
-    page: int
+    page: PrintedPage
     caption: str = ""
     image_url: str | None = None
     markdown: str | None = None

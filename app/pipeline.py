@@ -91,7 +91,7 @@ def parse_llm_json(text: str) -> dict:
 
 def source_of(hit: Hit) -> dict:
     c = hit.chunk
-    return {"section": c.section, "page": c.page, "type": c.type, "label": c.label}
+    return {"section": c.section, "page": c.printed_page, "type": c.type, "label": c.label}
 
 
 def _pick_sources(ids: list, hits: list[Hit]) -> list[Hit]:
@@ -114,14 +114,14 @@ def _sources_named_in(answer: str, hits: list[Hit]) -> list[Hit]:
     named = [h for h in hits if h.chunk.label and h.chunk.label.lower() in text]
     if named:
         return named
-    pages = {int(p) for p in re.findall(r"\b(?:pages?|p\.)\s*(\d+)", text)}
-    return [h for h in hits if h.chunk.page in pages]
+    pages = set(re.findall(r"\b(?:pages?|p\.)\s*(\d+|[ivx]+)\b", text))  # printed pages: "14", "ii"
+    return [h for h in hits if str(h.chunk.printed_page).lower() in pages]
 
 
 def _only_computed_numbers(prose: str, steps: list[Step], formula: str | None, r: Retrieval) -> str:
     """Keep only sentences whose numbers come from the question, the passages or Python,
     and make sure the Python result is stated."""
-    passages = [f"{h.chunk.section} page {h.chunk.page} {h.chunk.label} {h.chunk.text}" for h in r.hits]
+    passages = [f"{h.chunk.section} page {h.chunk.printed_page} {h.chunk.label} {h.chunk.text}" for h in r.hits]
     context = " ".join([r.question, formula or "", *passages, *(s.expression for s in steps)])
     known = [v for _, v, _ in numbers_in(context)] + [s.value for s in steps]
     prose, bad = drop_unverified(prose, known)

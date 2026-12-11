@@ -14,9 +14,13 @@ three have free plans).
 
 ```
 POST /ask   {"question": "Loan tree: income above 40k, debt ratio 0.5. Approve?"}
-→ {"answer": "No, reject. ... Debt ratio above 0.45? 0.5 is above 0.45 → Reject (Figure 7.1.1, page 33).",
-   "sources": [{"section": "7.1 Decision Trees", "page": 33, "type": "figure", "label": "Figure 7.1.1"}]}
+→ {"answer": "No, reject. ... Debt ratio above 0.45? 0.5 is above 0.45 → Reject (Figure 7.1.1, page 29).",
+   "sources": [{"section": "7.1 Decision Trees", "page": 29, "type": "figure", "label": "Figure 7.1.1"}]}
 ```
+
+Pages are the numbers printed in the book, so a citation can be looked up in the book itself
+(Figure 7.1.1 is on printed page 29, which is page 33 of the PDF). The preface is cited with its
+roman page number, as a string: `"page": "ii"`.
 
 ## How to run
 
@@ -73,10 +77,10 @@ After changing the code, run `python -m scripts.make_kaggle_notebook` to rebuild
 ### Tests and evaluation
 
 ```bash
-pytest                              # 127 unit/API tests, no key needed (the LLM is faked)
+pytest                              # 136 unit/API tests, no key needed (the LLM is faked)
 python -m eval.run_eval --retrieval-only   # is the right page found? no key needed
 python -m eval.run_eval             # the 35 test questions through the real LLM
-python -m scripts.inspect_pages --pages 18 33   # what the parser extracted from a page
+python -m scripts.inspect_pages --pages 18 33   # what the parser extracted from PDF pages 18 and 33
 ```
 
 ## Endpoints
@@ -111,7 +115,10 @@ split over lines. So the parser works with text **blocks plus their font size an
 * body text is ~10 pt, section titles ~14 pt, chapter titles > 20 pt, text inside figures ≤ 9 pt;
 * definitions, worked examples and key ideas are recognised by their opening words and box indent;
 * running heads and page numbers are dropped; a paragraph broken by a page break is joined again;
-* every block remembers its PDF page and section (`3.5 Regularisation`).
+* every block remembers its PDF page and section (`3.5 Regularisation`);
+* answers cite the page number **printed in the book**, read from the PDF's page labels
+  (i–iv for the front matter, then 1–44). The cover, preface and contents come first, so PDF
+  page 33 is printed page 29. An index saved before this change is rebuilt on start.
 
 ### Tables
 
@@ -303,8 +310,10 @@ figure next to the answer, and cost/speed tracking (`/metrics`, and per answer i
   or refused completely.
 * **Calculations:** the arithmetic is exact, but the LLM still chooses the formula and the
   numbers. A wrong choice gives a wrong (but correctly computed) result; the working is shown so
-  this can be spotted. When a question leaves a number out because it is in a book example it
-  refers to ("the fraud model"), the LLM may not connect the two and refuses that part (test C3).
+  this can be spotted. The prompt tells it to compute with the book's exact rule, not with a
+  value the book rounds ("about 1.5"), which made test C6 much steadier. When a question leaves a
+  number out because it is in a book example it refers to ("the fraud model"), the LLM often
+  still does not connect the two and refuses that part (test C3, right in about 2 runs of 5).
   Sentences with numbers the LLM worked out itself are removed, which sometimes removes a correct
   explanation too; the Python result is always kept.
 * **Only calculations are checked for invented numbers.** If the LLM does arithmetic in a

@@ -103,6 +103,17 @@ def test_old_index_without_images_asks_for_a_rebuild(tmp_path):
         VectorStore.load(tmp_path / "index", FakeTextEmbedder(), FakeImageEmbedder())
 
 
+def test_an_index_from_an_older_version_asks_for_a_rebuild(tmp_path):
+    chunks, _ = small_book(tmp_path)
+    VectorStore.build(chunks, FakeTextEmbedder()).save(tmp_path / "index")
+    meta_file = tmp_path / "index" / "meta.json"
+    meta = json.loads(meta_file.read_text())
+    del meta["format"]  # saved before chunks knew their printed page: it would cite PDF pages
+    meta_file.write_text(json.dumps(meta))
+    with pytest.raises(ValueError, match="rebuild"):
+        VectorStore.load(tmp_path / "index", FakeTextEmbedder())
+
+
 def test_large_pictures_are_shrunk_for_the_vision_model(tmp_path):
     from PIL import Image
 

@@ -35,6 +35,9 @@ BGE_QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 RRF_K = 60
 IMAGE_WEIGHT = 0.2  # an image match counts a fifth of a text match in the fusion (tuned, TEST_REPORT.md)
 IMAGE_POOL = 3  # only the best few pictures take part
+# Raised when what an index stores changes, so an index saved by an older version is rebuilt
+# rather than loaded. 2: chunks carry the page number printed in the book (`page_label`).
+INDEX_FORMAT = 2
 LABEL_REF = re.compile(r"\b(table|figure|fig\.?|equation|eq\.?)\s*([0-9a]+\.\d+\.\d+)", re.I)
 _STOP = set(
     "a an the of to in on for and or is are was were be by with as at from that this it its "
@@ -141,6 +144,7 @@ class VectorStore:
     ) -> VectorStore:
         vectors = embedder.embed_documents([c.text for c in chunks])
         meta = {
+            "format": INDEX_FORMAT,
             "embed_model": embedder.model_name,
             "dim": int(vectors.shape[1]),
             "chunks": len(chunks),
@@ -170,8 +174,12 @@ class VectorStore:
     @classmethod
     def load(cls, directory: Path, embedder: Embedder, image_embedder: ImageEmbedder | None = None) -> VectorStore:
         index = faiss.read_index(str(directory / "faiss.index"))
-        chunks = [Chunk(**c) for c in json.loads((directory / "chunks.json").read_text(encoding="utf-8"))]
         meta = json.loads((directory / "meta.json").read_text(encoding="utf-8"))
+        if meta.get("format", 1) != INDEX_FORMAT:
+            raise ValueError(
+                f"index has format {meta.get('format', 1)}, this version needs {INDEX_FORMAT}: rebuild it"
+            )
+        chunks = [Chunk(**c) for c in json.loads((directory / "chunks.json").read_text(encoding="utf-8"))]
         if meta.get("embed_model") != embedder.model_name:
             raise ValueError(
                 f"index was built with {meta.get('embed_model')}, not {embedder.model_name}: rebuild it"

@@ -34,7 +34,7 @@ def chat_payload(result: AnswerResult, session_id: str | None) -> dict:
             {
                 "label": c.label,
                 "type": c.type,
-                "page": c.page,
+                "page": c.printed_page,
                 "caption": c.extra.get("caption", ""),
                 "image_url": f"/figures/{c.extra['image']}" if c.type == "figure" else None,
                 "markdown": c.extra.get("markdown") if c.type == "table" else None,

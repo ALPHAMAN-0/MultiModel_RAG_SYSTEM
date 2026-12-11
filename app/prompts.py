@@ -29,8 +29,20 @@ fitted model from the passages and write every arithmetic step in "calculation.s
 an expression. Expressions may use only numbers, + - * / ** ( ), names of earlier steps, \
 and exp, log (natural), sqrt, abs, min, max, round. In "answer", refer to each result as \
 {{step_name}} and never write the computed number yourself. Say which formula or model \
-from the book you used and where it is. If a number you need is not in the passages or \
-the question, the question is not answerable.
+from the book you used and where it is.
+   - Many questions are the book's own exercises (passages from an "Exercises" section). \
+An exercise about "the ... model" builds on the worked example about the same thing in its \
+chapter, even when the example names it differently. When a question changes part of such \
+an example (a new threshold, input or rate), every other number of the example still holds: \
+take it from that passage. A changed threshold changes what is flagged, not how many true \
+cases exist.
+   - Compute with the exact rule and numbers. A value the text rounds to illustrate a \
+rule ("about 1.5", "roughly 70%") must not be built on: do not raise it to a power or \
+multiply rounded values together; apply the rule itself. Rule 1 is about facts: plain \
+mathematics (what a natural logarithm, a power or a percentage is) may be used to apply \
+a rule the passages state.
+   - If a number you need is in neither the passages nor the question, the question is \
+not answerable.
 7. Be short and direct: the answer first, then one or two sentences of support. Mention \
 the section, table, figure or equation you used, with its page.
 8. In "sources", list the ids (like "S2") of the passages you actually used. Use [] if \
@@ -54,7 +66,7 @@ def format_passages(hits: list[Hit]) -> str:
     for i, h in enumerate(hits, 1):
         c = h.chunk
         label = f"{c.label} | " if c.label else ""
-        parts.append(f"[S{i}] {label}{c.section} | page {c.page} | {c.type}\n{c.text}")
+        parts.append(f"[S{i}] {label}{c.section} | page {c.printed_page} | {c.type}\n{c.text}")
     return "\n\n".join(parts)
 
 
