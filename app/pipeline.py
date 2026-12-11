@@ -91,7 +91,7 @@ def parse_llm_json(text: str) -> dict:
 
 def source_of(hit: Hit) -> dict:
     c = hit.chunk
-    return {"section": c.section, "page": c.printed_page, "type": c.type, "label": c.label}
+    return {"section": c.section, "page": c.page, "type": c.type, "label": c.label}
 
 
 def _pick_sources(ids: list, hits: list[Hit]) -> list[Hit]:
@@ -114,21 +114,32 @@ def _sources_named_in(answer: str, hits: list[Hit]) -> list[Hit]:
     named = [h for h in hits if h.chunk.label and h.chunk.label.lower() in text]
     if named:
         return named
-    pages = set(re.findall(r"\b(?:pages?|p\.)\s*(\d+|[ivx]+)\b", text))  # printed pages: "14", "ii"
-    return [h for h in hits if str(h.chunk.printed_page).lower() in pages]
+    pages = {int(p) for p in re.findall(r"\b(?:pages?|p\.)\s*(\d+)", text)}
+    return [h for h in hits if h.chunk.page in pages]
 
 
-def _only_computed_numbers(prose: str, steps: list[Step], formula: str | None, r: Retrieval) -> str:
-    """Keep only sentences whose numbers come from the question, the passages or Python,
-    and make sure the Python result is stated."""
-    passages = [f"{h.chunk.section} page {h.chunk.printed_page} {h.chunk.label} {h.chunk.text}" for h in r.hits]
-    context = " ".join([r.question, formula or "", *passages, *(s.expression for s in steps)])
-    known = [v for _, v, _ in numbers_in(context)] + [s.value for s in steps]
-    prose, bad = drop_unverified(prose, known)
-    if bad:
-        log.warning("dropped sentences with numbers the LLM computed itself: %s", bad)
+def _only_computed_numbers(
+    answer: str, steps: list[Step], formula: str | None, question: str, cited: list[Hit]
+) -> str:
+    """Fill the {{placeholders}} with Python's results, keep only the sentences whose numbers
+    are allowed, and make sure the Python result is stated.
+
+    The check runs before the placeholders are filled. A number the LLM wrote out itself must
+    be an input (in the question or in a passage the answer cites) or the final result; an
+    intermediate result may only come through a placeholder (rule 6). Checked after filling,
+    against all retrieved passages and every step value, "two years multiply the odds by about
+    0.50" passed: 0.50 was the one-year factor exp(-0.7) = 0.4966, and "0.5" was also in an
+    unrelated passage."""
+    passages = [f"{h.chunk.section} page {h.chunk.page} {h.chunk.label} {h.chunk.text}" for h in cited]
+    context = " ".join([question, formula or "", *passages, *(s.expression for s in steps)])
+    inputs = [v for _, v, _ in numbers_in(context)]
     final = steps[-1]
-    if not any(is_known(v, d, [final.value]) for _, v, d in numbers_in(prose)):
+    prose, bad = drop_unverified(answer, inputs + [final.value])
+    if bad:
+        log.warning("dropped sentences with numbers the LLM wrote itself: %s", bad)
+    prose = fill_placeholders(prose, steps)
+    # stated = a number that matches the result and is not just an input (the "1" in 1 / (1 + e^-z))
+    if not any(is_known(v, d, [final.value]) and not is_known(v, d, inputs) for _, v, d in numbers_in(prose)):
         unit = f" {final.unit}" if final.unit else ""
         prose = f"Result (computed in Python): {final.name} = {format_number(final.value)}{unit}. {prose}".strip()
     return prose
@@ -242,6 +253,7 @@ class RAGPipeline:
         steps: list[Step] = []
 
         if answerable:
+            used = _pick_sources(data.get("sources"), r.hits)
             calc = data.get("calculation") or {}
             if isinstance(calc, dict) and calc.get("steps"):
                 formula = calc.get("formula") if isinstance(calc.get("formula"), str) else None
@@ -251,12 +263,12 @@ class RAGPipeline:
                     log.warning("calculation failed: %s (%s)", exc, calc)
                     answer = _calculation_failed(formula, exc)
                 else:
-                    prose = _only_computed_numbers(fill_placeholders(answer, steps), steps, formula, r)
+                    # numbers are checked against the passages the answer cites (all, if it cites none)
+                    prose = _only_computed_numbers(answer, steps, formula, r.question, used or r.hits)
                     answer = f"{prose}\n\n{render_working(steps, formula)}"
             if PLACEHOLDER.search(answer):
                 log.warning("the answer uses a value that was never computed: %r", answer)
                 answer = PLACEHOLDER.sub("[value missing]", answer)
-            used = _pick_sources(data.get("sources"), r.hits)
             if not used:
                 used = _sources_named_in(answer, r.hits) or r.hits[:1]
                 log.warning("the LLM cited no valid passage; citing %s instead", [h.chunk.id for h in used])

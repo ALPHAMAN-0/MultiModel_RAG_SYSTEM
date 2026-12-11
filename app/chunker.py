@@ -11,8 +11,6 @@ Rules (the reasons are in README.md, "Chunking"):
 * Worked examples are always a chunk of their own: they hold the numbers that
   calculation questions need, and a focused chunk is easier to find.
 * A new chunk starts at every page break, so each chunk cites exactly one page.
-* A chunk is cited by the page number printed in the book (`page_label`), which is not
-  the PDF page: the cover, preface and contents come first.
 """
 
 from __future__ import annotations
@@ -20,7 +18,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 
 from app.figures import Figure
-from app.parser import Block, Document, printed_page_label
+from app.parser import Block, Document
 from app.tables import Table
 
 MAX_CHARS = 1200
@@ -37,30 +35,21 @@ class Chunk:
     label: str = ""  # "Table 3.5.1", "Figure 7.1.1", "Equation 4.1.1" or ""
     chapter: str = ""
     extra: dict = field(default_factory=dict)  # table markdown, figure image name, ...
-    page_label: str = ""  # the page number printed in the book: "14" (PDF page 18), "ii"
-
-    @property
-    def printed_page(self) -> int | str:
-        """The page an answer cites: the printed number (an int), or the roman
-        numeral of a front-matter page ("ii"). The PDF page if no label is known."""
-        label = self.page_label or str(self.page)
-        return int(label) if label.isdigit() else label
 
     def to_dict(self) -> dict:
         return asdict(self)
 
 
-def _header(chapter: str, section: str, page_label: str) -> str:
+def _header(chapter: str, section: str, page: int) -> str:
     """Where the chunk comes from. Embedded with the text, so a chunk about
     'penalty on weights' still matches a question that only says 'regularisation'."""
-    parts = [p for p in (chapter, section) if p] + [f"page {page_label}"]
+    parts = [p for p in (chapter, section) if p] + [f"page {page}"]
     return "[" + " | ".join(parts) + "]"
 
 
-def table_chunk(t: Table, chapter: str, page_label: str = "") -> Chunk:
-    page_label = page_label or str(t.page)
+def table_chunk(t: Table, chapter: str) -> Chunk:
     text = (
-        f"{_header(chapter, t.section, page_label)}\n"
+        f"{_header(chapter, t.section, t.page)}\n"
         f"{t.label}. {t.caption}\n\n{t.to_markdown()}\n\nRow by row:\n{t.to_row_sentences()}"
     )
     return Chunk(
@@ -72,13 +61,11 @@ def table_chunk(t: Table, chapter: str, page_label: str = "") -> Chunk:
         label=t.label,
         chapter=chapter,
         extra={"caption": t.caption, "markdown": t.to_markdown()},
-        page_label=page_label,
     )
 
 
-def figure_chunk(f: Figure, chapter: str, page_label: str = "") -> Chunk:
-    page_label = page_label or str(f.page)
-    parts = [f"{_header(chapter, f.section, page_label)}", f"{f.label}. {f.caption}"]
+def figure_chunk(f: Figure, chapter: str) -> Chunk:
+    parts = [f"{_header(chapter, f.section, f.page)}", f"{f.label}. {f.caption}"]
     if f.description:
         parts.append(f"Figure description: {f.description}")
     if f.inner_text:
@@ -92,25 +79,22 @@ def figure_chunk(f: Figure, chapter: str, page_label: str = "") -> Chunk:
         label=f.label,
         chapter=chapter,
         extra={"caption": f.caption, "image": f"{f.slug}.png"},
-        page_label=page_label,
     )
 
 
-def _text_chunk(blocks: list[Block], page_label: str = "") -> Chunk:
+def _text_chunk(blocks: list[Block]) -> Chunk:
     first = blocks[0]
-    page_label = page_label or str(first.page)
     equations = [e for b in blocks for e in b.equations]
     body = "\n\n".join(b.text for b in blocks)
     return Chunk(
         id="",
-        text=f"{_header(first.chapter, first.section, page_label)}\n{body}",
+        text=f"{_header(first.chapter, first.section, first.page)}\n{body}",
         section=first.section,
         page=first.page,
         type="formula" if equations else "text",
         label=equations[0] if equations else "",
         chapter=first.chapter,
         extra={"kinds": sorted({b.kind for b in blocks}), "equations": equations},
-        page_label=page_label,
     )
 
 
@@ -118,22 +102,19 @@ def chunk_document(doc: Document) -> list[Chunk]:
     chunks: list[Chunk] = []
     group: list[Block] = []
 
-    def printed(pdf_page: int) -> str:
-        return printed_page_label(doc.page_labels, pdf_page)
-
     def flush():
         if group:
-            chunks.append(_text_chunk(group, printed(group[0].page)))
+            chunks.append(_text_chunk(group))
             group.clear()
 
     for b in doc.blocks:
         if b.table:
             flush()
-            chunks.append(table_chunk(b.table, b.chapter, printed(b.table.page)))
+            chunks.append(table_chunk(b.table, b.chapter))
             continue
         if b.figure:
             flush()
-            chunks.append(figure_chunk(b.figure, b.chapter, printed(b.figure.page)))
+            chunks.append(figure_chunk(b.figure, b.chapter))
             continue
         if b.kind in STANDALONE:
             flush()

@@ -36,8 +36,10 @@ RRF_K = 60
 IMAGE_WEIGHT = 0.2  # an image match counts a fifth of a text match in the fusion (tuned, TEST_REPORT.md)
 IMAGE_POOL = 3  # only the best few pictures take part
 # Raised when what an index stores changes, so an index saved by an older version is rebuilt
-# rather than loaded. 2: chunks carry the page number printed in the book (`page_label`).
-INDEX_FORMAT = 2
+# rather than loaded (loading it could fail, or silently use the old chunks).
+# 2: chunks had a `page_label` (printed page numbers; reverted, the task wants PDF pages).
+# 3: the contents pages are no longer indexed.
+INDEX_FORMAT = 3
 LABEL_REF = re.compile(r"\b(table|figure|fig\.?|equation|eq\.?)\s*([0-9a]+\.\d+\.\d+)", re.I)
 _STOP = set(
     "a an the of to in on for and or is are was were be by with as at from that this it its "

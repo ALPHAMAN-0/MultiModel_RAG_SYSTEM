@@ -66,7 +66,7 @@ def format_passages(hits: list[Hit]) -> str:
     for i, h in enumerate(hits, 1):
         c = h.chunk
         label = f"{c.label} | " if c.label else ""
-        parts.append(f"[S{i}] {label}{c.section} | page {c.printed_page} | {c.type}\n{c.text}")
+        parts.append(f"[S{i}] {label}{c.section} | page {c.page} | {c.type}\n{c.text}")
     return "\n\n".join(parts)
 
 

@@ -10,7 +10,7 @@ Machine_Learning_Essentials.pdf
         │
         ▼
 ┌──────────────────────────── app/parser.py (PyMuPDF) ─────────────────────────────┐
-│ for every page (skip cover + table of contents):                                 │
+│ for every page (skip cover + both contents pages, found by their dot leaders):   │
 │   text blocks with font size / position  ──►  drop running heads, page numbers   │
 │   chapter + section titles (by font)     ──►  every block knows its section      │
 │   "Definition", "Worked Example", "Key Idea" boxes ──► kept as one block each    │
@@ -34,8 +34,7 @@ Machine_Learning_Essentials.pdf
 │ text    ─► blocks of one section packed up to ~1200 chars (~250 tokens);         │
 │            a block is never split, a new chunk starts at each page break,        │
 │            worked examples are always their own chunk                            │
-│ every chunk starts with "[Chapter 3 | 3.5 Regularisation | page 14]"             │
-│ (the page printed in the book, from the PDF's page labels; PDF page 18)          │
+│ every chunk starts with "[Chapter 3 | 3.5 Regularisation | page 18]"             │
 └──────────────────────────────────────────────────────────────────────────────────┘
         │ 162 chunks (125 text, 4 formula, 15 table, 18 figure)
         ▼
@@ -77,7 +76,7 @@ POST /ask {"question": "Loan tree: income above 40k, debt ratio 0.5. Approve?"}
         └─ no ──► text model
         ▼  app/llm.py: Gemini, Groq or NVIDIA NIM, temperature 0, JSON reply
    {"answerable": true,
-    "answer": "No, reject. Income above 40k → yes → debt ratio above 0.45? 0.5 → yes → Reject (Figure 7.1.1, page 29).",
+    "answer": "No, reject. Income above 40k → yes → debt ratio above 0.45? 0.5 → yes → Reject (Figure 7.1.1, page 33).",
     "calculation": null,
     "sources": ["S1"]}
         │
@@ -88,7 +87,7 @@ POST /ask {"question": "Loan tree: income above 40k, debt ratio 0.5. Approve?"}
                           answer, then adds the book's formula and
                           "Working: price = 40 + 2.1 × 70 − 1.5 × 5 = 179.5"
                           (a step that fails → no number, said plainly)
-   sources ["S1"]      ─► {"section": "7.1 Decision Trees", "page": 29,
+   sources ["S1"]      ─► {"section": "7.1 Decision Trees", "page": 33,
                            "type": "figure", "label": "Figure 7.1.1"}
         │
         ▼

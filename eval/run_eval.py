@@ -10,8 +10,7 @@ Grading is automatic and deliberately strict, then checked by hand (see TEST_REP
   `must_not_include` phrase appears; for not-in-book questions the answer must
   start with "I don't know" and `sources` must be empty;
 * sources: at least one cited page is an expected page (and the expected table or
-  figure label is cited, when there is one). Pages are the numbers printed in the book,
-  as the answers cite them, not PDF pages (PDF page 33 is printed page 29);
+  figure label is cited, when there is one);
 * retrieval: an expected page is among the retrieved passages (shows whether a
   wrong answer is a search miss or an LLM miss).
 """
@@ -78,7 +77,7 @@ def ask_local(question: str):
 
         _PIPELINE = RAGPipeline(load_or_build(settings), make_llm(settings), settings)
     r = _PIPELINE.ask(question)
-    return r.answer, r.sources, [h.chunk.printed_page for h in r.hits], r.timings_ms, {**r.usage, "pictures": r.images}
+    return r.answer, r.sources, [h.chunk.page for h in r.hits], r.timings_ms, {**r.usage, "pictures": r.images}
 
 
 def ask_http(url: str, question: str):
@@ -97,7 +96,7 @@ def retrieval_only(questions: list[dict]) -> None:
     hits_at_k = 0
     for q in questions:
         hits = store.search(q["question"], k=settings.top_k)
-        pages = [h.chunk.printed_page for h in hits]
+        pages = [h.chunk.page for h in hits]
         best = max(h.similarity for h in hits)
         ok = any(p in q["expected_pages"] for p in pages) if q["expected_pages"] else None
         hits_at_k += bool(ok)

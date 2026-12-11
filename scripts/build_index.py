@@ -42,7 +42,7 @@ def main() -> None:
         for h in store.search(args.query, k=settings.top_k):
             c = h.chunk
             picture = f" picture={h.image_similarity:.3f}" if h.image_similarity is not None else ""
-            print(f"  {h.score:.4f} sim={h.similarity:.3f} bm25={h.bm25:5.1f} {c.id} p{c.printed_page!s:<3} "
+            print(f"  {h.score:.4f} sim={h.similarity:.3f} bm25={h.bm25:5.1f} {c.id} p{c.page:<3} "
                   f"{c.type:<8} {c.label or c.section}{picture}")
 
 

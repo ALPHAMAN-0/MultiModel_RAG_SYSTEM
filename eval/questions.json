@@ -2,200 +2,200 @@
   {
     "id": "T1", "category": "text",
     "question": "What is the difference between a parameter and a hyperparameter?",
-    "expected_answer": "A parameter is learned automatically from the training data (e.g. weights of a linear model, split points of a tree). A hyperparameter is chosen by the practitioner before training (e.g. number of neighbours, tree depth, penalty strength) and is chosen on validation data, never on test data. (1.6, p. 4)",
-    "expected_pages": [4], "expected_label": "",
+    "expected_answer": "A parameter is learned automatically from the training data (e.g. weights of a linear model, split points of a tree). A hyperparameter is chosen by the practitioner before training (e.g. number of neighbours, tree depth, penalty strength) and is chosen on validation data, never on test data. (1.6, p. 8)",
+    "expected_pages": [8], "expected_label": "",
     "must_include": [["learned"], ["before training", "practitioner"]], "must_not_include": [], "expect_idk": false
   },
   {
     "id": "T2", "category": "text",
     "question": "What is data leakage, and what classic example does the book give?",
-    "expected_answer": "Information that would not be available at prediction time, or information from the evaluation data, finds its way into training, making the model look better than it is. Classic example: computing feature averages for scaling on the full dataset before splitting. (Definition 5.1.2, p. 20)",
-    "expected_pages": [20], "expected_label": "",
+    "expected_answer": "Information that would not be available at prediction time, or information from the evaluation data, finds its way into training, making the model look better than it is. Classic example: computing feature averages for scaling on the full dataset before splitting. (Definition 5.1.2, p. 24)",
+    "expected_pages": [24], "expected_label": "",
     "must_include": [["scaling", "averages"], ["before splitting", "full dataset", "before it is split", "whole dataset"]], "must_not_include": [], "expect_idk": false
   },
   {
     "id": "T3", "category": "text",
     "question": "What does the kernel trick let a support vector machine do?",
-    "expected_answer": "It lets an algorithm that relies only on dot products work in a richer, transformed feature space without ever computing the transformation explicitly, allowing curved decision boundaries at modest cost. (Definition 7.3.2, p. 32)",
-    "expected_pages": [32], "expected_label": "",
+    "expected_answer": "It lets an algorithm that relies only on dot products work in a richer, transformed feature space without ever computing the transformation explicitly, allowing curved decision boundaries at modest cost. (Definition 7.3.2, p. 36)",
+    "expected_pages": [36], "expected_label": "",
     "must_include": [["without", "explicit"], ["curved", "nonlinear", "richer"]], "must_not_include": [], "expect_idk": false
   },
   {
     "id": "T4", "category": "text",
     "question": "Why is Naive Bayes usually poorly calibrated?",
-    "expected_answer": "Because it treats correlated clues as independent evidence, it tends to be overconfident (it ranks well but its probabilities are poorly calibrated). (6.2, p. 27)",
-    "expected_pages": [27], "expected_label": "",
+    "expected_answer": "Because it treats correlated clues as independent evidence, it tends to be overconfident (it ranks well but its probabilities are poorly calibrated). (6.2, p. 31)",
+    "expected_pages": [31], "expected_label": "",
     "must_include": [["independent"], ["overconfident"]], "must_not_include": [], "expect_idk": false
   },
   {
     "id": "T5", "category": "text",
     "question": "What does the k-means++ initialisation do?",
-    "expected_answer": "It spreads the starting centroids apart, which greatly reduces the risk of k-means settling in a poor local optimum. (9.1, p. 39)",
-    "expected_pages": [39], "expected_label": "",
+    "expected_answer": "It spreads the starting centroids apart, which greatly reduces the risk of k-means settling in a poor local optimum. (9.1, p. 43)",
+    "expected_pages": [43], "expected_label": "",
     "must_include": [["spread", "apart"]], "must_not_include": [], "expect_idk": false
   },
   {
     "id": "T6", "category": "text",
     "question": "Why do neural networks have convex objective functions?",
-    "expected_answer": "False premise: they do not. The book says linear regression, logistic regression and SVMs have convex objectives; neural networks do not. (Definition 2.3.1, p. 8)",
-    "expected_pages": [8, 9], "expected_label": "",
+    "expected_answer": "False premise: they do not. The book says linear regression, logistic regression and SVMs have convex objectives; neural networks do not. (Definition 2.3.1, p. 12)",
+    "expected_pages": [12, 13], "expected_label": "",
     "must_include": [["do not", "don't", "are not", "aren't", "not convex", "non-convex"]], "must_not_include": [], "expect_idk": false
   },
   {
     "id": "T7", "category": "text",
     "question": "Why does lasso keep every feature with a small non-zero weight?",
-    "expected_answer": "False premise: lasso tends to drive many weights to exactly zero, so it performs automatic feature selection. (3.5, p. 14; Table 3.5.1)",
-    "expected_pages": [14], "expected_label": "",
+    "expected_answer": "False premise: lasso tends to drive many weights to exactly zero, so it performs automatic feature selection. (3.5, p. 18; Table 3.5.1)",
+    "expected_pages": [18], "expected_label": "",
     "must_include": [["exactly zero", "exactly to zero", "to zero"], ["feature selection", "drops", "selects"]], "must_not_include": [], "expect_idk": false
   },
 
   {
     "id": "TB1", "category": "table",
     "question": "Which algorithms are slow to scale to big data?",
-    "expected_answer": "k-nearest neighbours and kernel SVM (Table A.1.1, p. 43).",
-    "expected_pages": [43], "expected_label": "Table A.1.1",
+    "expected_answer": "k-nearest neighbours and kernel SVM (Table A.1.1, p. 47).",
+    "expected_pages": [47], "expected_label": "Table A.1.1",
     "must_include": [["k-nearest", "k-nn", "knn", "nearest neighbour"], ["kernel svm"]], "must_not_include": [], "expect_idk": false
   },
   {
     "id": "TB2", "category": "table",
     "question": "Does ridge regression set weights to exactly zero?",
-    "expected_answer": "No. Ridge shrinks weights towards zero but rarely sets any exactly to zero; only lasso does (Table 3.5.1, p. 14).",
-    "expected_pages": [13, 14], "expected_label": "Table 3.5.1",
+    "expected_answer": "No. Ridge shrinks weights towards zero but rarely sets any exactly to zero; only lasso does (Table 3.5.1, p. 18).",
+    "expected_pages": [17, 18], "expected_label": "Table 3.5.1",
     "must_include": [["no", "not", "rarely"], ["lasso"]], "must_not_include": ["yes, ridge"], "expect_idk": false
   },
   {
     "id": "TB3", "category": "table",
     "question": "What base learners do gradient boosting and bagging typically use?",
-    "expected_answer": "Bagging / random forest typically uses deep trees; gradient boosting uses shallow trees (Table 7.2.1, p. 31).",
-    "expected_pages": [31], "expected_label": "Table 7.2.1",
+    "expected_answer": "Bagging / random forest typically uses deep trees; gradient boosting uses shallow trees (Table 7.2.1, p. 35).",
+    "expected_pages": [35], "expected_label": "Table 7.2.1",
     "must_include": [["shallow"], ["deep"]], "must_not_include": [], "expect_idk": false
   },
   {
     "id": "TB4", "category": "table",
     "question": "Which activation function has an output range of -1 to 1?",
-    "expected_answer": "tanh (Table 8.2.1, p. 36).",
-    "expected_pages": [35, 36], "expected_label": "Table 8.2.1",
+    "expected_answer": "tanh (Table 8.2.1, p. 40).",
+    "expected_pages": [39, 40], "expected_label": "Table 8.2.1",
     "must_include": [["tanh"]], "must_not_include": [], "expect_idk": false
   },
   {
     "id": "TB5", "category": "table",
     "question": "If training error is low but validation error is high, what is the diagnosis and what remedies does the book list?",
-    "expected_answer": "Overfitting (high variance). Remedies: more data, regularisation, simpler model, early stopping, augmentation (Table 5.5.1, p. 24).",
-    "expected_pages": [24], "expected_label": "Table 5.5.1",
+    "expected_answer": "Overfitting (high variance). Remedies: more data, regularisation, simpler model, early stopping, augmentation (Table 5.5.1, p. 28).",
+    "expected_pages": [28], "expected_label": "Table 5.5.1",
     "must_include": [["overfitting"], ["more data"], ["early stopping"]], "must_not_include": [], "expect_idk": false
   },
   {
     "id": "TB6", "category": "table",
     "question": "Which distance measure is typically used for documents and word embeddings?",
-    "expected_answer": "Cosine distance (Table 6.1.1, p. 26).",
-    "expected_pages": [26], "expected_label": "Table 6.1.1",
+    "expected_answer": "Cosine distance (Table 6.1.1, p. 30).",
+    "expected_pages": [30], "expected_label": "Table 6.1.1",
     "must_include": [["cosine"]], "must_not_include": [], "expect_idk": false
   },
   {
     "id": "TB7", "category": "table",
     "question": "In the toy housing dataset, what is the area, age and price of house 3?",
-    "expected_answer": "House 3: 65 m², 1 bedroom, 32 years old, 2.1 km from the centre, price 190 ($1000), i.e. $190,000 (Table 1.2.1, p. 2).",
-    "expected_pages": [2], "expected_label": "Table 1.2.1",
+    "expected_answer": "House 3: 65 m², 1 bedroom, 32 years old, 2.1 km from the centre, price 190 ($1000), i.e. $190,000 (Table 1.2.1, p. 6).",
+    "expected_pages": [6], "expected_label": "Table 1.2.1",
     "must_include": [["65"], ["32"], ["190"]], "must_not_include": [], "expect_idk": false
   },
 
   {
     "id": "F1", "category": "figure",
     "question": "Loan tree: income above 40k, debt ratio 0.5. Approve?",
-    "expected_answer": "No, reject. Income above 40k -> yes -> 'Debt ratio above 0.45?' -> 0.5 is above 0.45 -> yes -> Reject (Figure 7.1.1, p. 29).",
-    "expected_pages": [29], "expected_label": "Figure 7.1.1",
+    "expected_answer": "No, reject. Income above 40k -> yes -> 'Debt ratio above 0.45?' -> 0.5 is above 0.45 -> yes -> Reject (Figure 7.1.1, p. 33).",
+    "expected_pages": [33], "expected_label": "Figure 7.1.1",
     "must_include": [["reject"]], "must_not_include": ["should be approved", "would be approved", "is approved"], "expect_idk": false
   },
   {
     "id": "F2", "category": "figure",
     "question": "In the loan approval tree, what happens to an applicant whose income is not above 40k but who has a guarantor?",
-    "expected_answer": "Approve: income above 40k -> no -> 'Has guarantor?' -> yes -> Approve (Figure 7.1.1, p. 29).",
-    "expected_pages": [29], "expected_label": "Figure 7.1.1",
+    "expected_answer": "Approve: income above 40k -> no -> 'Has guarantor?' -> yes -> Approve (Figure 7.1.1, p. 33).",
+    "expected_pages": [33], "expected_label": "Figure 7.1.1",
     "must_include": [["approve"]], "must_not_include": ["reject"], "expect_idk": false
   },
   {
     "id": "F3", "category": "figure",
     "question": "In the ROC curve figure, which classifier has the higher AUC, and what are the two AUC values?",
-    "expected_answer": "k-NN (k=15) with AUC = 0.95, versus logistic regression with AUC = 0.86 (Figure 5.3.1, p. 23).",
-    "expected_pages": [23], "expected_label": "Figure 5.3.1",
+    "expected_answer": "k-NN (k=15) with AUC = 0.95, versus logistic regression with AUC = 0.86 (Figure 5.3.1, p. 27).",
+    "expected_pages": [27], "expected_label": "Figure 5.3.1",
     "must_include": [["0.95"], ["0.86"], ["k-nn", "k-nearest", "knn"]], "must_not_include": [], "expect_idk": false
   },
   {
     "id": "F4", "category": "figure",
     "question": "What is the equation of the least-squares line fitted in Figure 3.2.1?",
-    "expected_answer": "y-hat = 1.91x + 3.43 (only printed in the figure's legend; Figure 3.2.1, p. 12).",
-    "expected_pages": [12], "expected_label": "Figure 3.2.1",
+    "expected_answer": "y-hat = 1.91x + 3.43 (only printed in the figure's legend; Figure 3.2.1, p. 16).",
+    "expected_pages": [16], "expected_label": "Figure 3.2.1",
     "must_include": [["1.91"], ["3.43"]], "must_not_include": [], "expect_idk": false
   },
   {
     "id": "F5", "category": "figure",
     "question": "How many units are in each hidden layer of the network in Figure 8.1.1, and how many parameters does it have?",
-    "expected_answer": "Two hidden layers of four units each (3 inputs, 2 outputs); 46 parameters including biases (Figure 8.1.1, p. 35).",
-    "expected_pages": [35], "expected_label": "Figure 8.1.1",
+    "expected_answer": "Two hidden layers of four units each (3 inputs, 2 outputs); 46 parameters including biases (Figure 8.1.1, p. 39).",
+    "expected_pages": [39], "expected_label": "Figure 8.1.1",
     "must_include": [["four", "4"], ["46"]], "must_not_include": [], "expect_idk": false
   },
   {
     "id": "F6", "category": "figure",
     "question": "In the gradient descent figure, what happens when the learning rate is 0.6 instead of 0.1?",
-    "expected_answer": "With eta = 0.6 the steps zig-zag across the long, narrow valley; with 0.1 it converges smoothly to the minimum (Figure 2.3.1, p. 9).",
-    "expected_pages": [9], "expected_label": "Figure 2.3.1",
+    "expected_answer": "With eta = 0.6 the steps zig-zag across the long, narrow valley; with 0.1 it converges smoothly to the minimum (Figure 2.3.1, p. 13).",
+    "expected_pages": [13], "expected_label": "Figure 2.3.1",
     "must_include": [["zig", "oscillat", "across the valley", "bounce"]], "must_not_include": [], "expect_idk": false
   },
   {
     "id": "F7", "category": "figure",
     "question": "In Figure 7.1.2, at what proportion of class 1 do the impurity measures peak, and what is the misclassification impurity there?",
-    "expected_answer": "They peak at p = 0.5, where entropy (and Gini x2) reach 1.0 and misclassification reaches 0.5 (Figure 7.1.2, p. 30).",
-    "expected_pages": [30], "expected_label": "Figure 7.1.2",
+    "expected_answer": "They peak at p = 0.5, where entropy (and Gini x2) reach 1.0 and misclassification reaches 0.5 (Figure 7.1.2, p. 34).",
+    "expected_pages": [34], "expected_label": "Figure 7.1.2",
     "must_include": [["0.5"]], "must_not_include": [], "expect_idk": false
   },
 
   {
     "id": "C1", "category": "calculation",
     "question": "House-price model: 70 m², 5 years old. Price?",
-    "expected_answer": "40 + 2.1 x 70 - 1.5 x 5 = 179.5 thousand dollars = $179,500 (worked example, 3.2, p. 12).",
-    "expected_pages": [12, 15], "expected_label": "",
+    "expected_answer": "40 + 2.1 x 70 - 1.5 x 5 = 179.5 thousand dollars = $179,500 (worked example, 3.2, p. 16).",
+    "expected_pages": [16, 19], "expected_label": "",
     "must_include": [["179.5", "179,500", "179500"]], "must_not_include": [], "expect_idk": false
   },
   {
     "id": "C2", "category": "calculation",
     "question": "In the medical test example, what fraction of positive results are true cases if the disease affects 10% of people instead of 1%?",
-    "expected_answer": "0.95 x 0.10 / (0.95 x 0.10 + 0.05 x 0.90) = 0.095 / 0.14 = about 0.68 (68%) (Bayes' theorem 2.2.1 and the medical test, p. 7).",
-    "expected_pages": [7, 10], "expected_label": "",
+    "expected_answer": "0.95 x 0.10 / (0.95 x 0.10 + 0.05 x 0.90) = 0.095 / 0.14 = about 0.68 (68%) (Bayes' theorem 2.2.1 and the medical test, p. 11).",
+    "expected_pages": [11, 14], "expected_label": "",
     "must_include": [["0.6786", "0.679", "0.68", "67.9", "68%", "68 %"]], "must_not_include": [], "expect_idk": false
   },
   {
     "id": "C3", "category": "calculation",
     "question": "The fraud model's threshold is lowered and it now flags 300 transactions, 95 of them fraudulent. What are its precision and recall?",
-    "expected_answer": "Precision = 95 / 300 = 0.317 (31.7%); recall = 95 / 100 = 0.95 (95%), since 100 of the 10 000 transactions are fraudulent (p. 22 and Table 5.3.2).",
-    "expected_pages": [22, 24], "expected_label": "",
+    "expected_answer": "Precision = 95 / 300 = 0.317 (31.7%); recall = 95 / 100 = 0.95 (95%), since 100 of the 10 000 transactions are fraudulent (p. 26 and Table 5.3.2).",
+    "expected_pages": [26, 28], "expected_label": "",
     "must_include": [["0.3167", "0.317", "31.7", "31.67", "32%"], ["0.95", "95%", "95 %"]], "must_not_include": [], "expect_idk": false
   },
   {
     "id": "C4", "category": "calculation",
     "question": "What probability does the sigmoid function give for a score of z = 2?",
-    "expected_answer": "sigmoid(2) = 1 / (1 + e^-2) = about 0.881 (Equation 4.1.1, p. 16).",
-    "expected_pages": [16, 17], "expected_label": "",
+    "expected_answer": "sigmoid(2) = 1 / (1 + e^-2) = about 0.881 (Equation 4.1.1, p. 20).",
+    "expected_pages": [20, 21], "expected_label": "",
     "must_include": [["0.8808", "0.881", "0.88", "88.1"]], "must_not_include": [], "expect_idk": false
   },
   {
     "id": "C5", "category": "calculation",
     "question": "With gradient descent, a weight is 2.0, the learning rate is 0.1 and the gradient is 4. What is the new weight after one step?",
-    "expected_answer": "new weight = 2.0 - 0.1 x 4 = 1.6 (Equation 2.3.1, p. 9).",
-    "expected_pages": [9], "expected_label": "",
+    "expected_answer": "new weight = 2.0 - 0.1 x 4 = 1.6 (Equation 2.3.1, p. 13).",
+    "expected_pages": [13], "expected_label": "",
     "must_include": [["1.6"]], "must_not_include": [], "expect_idk": false
   },
   {
     "id": "C6", "category": "calculation",
     "question": "In the credit model, late payments have a weight of 0.4. By what factor do 3 additional late payments multiply the odds of default?",
-    "expected_answer": "Each unit adds 0.4 to the log-odds, so 3 add 1.2: odds multiply by e^1.2 = about 3.32 (worked example, 4.2, p. 17).",
-    "expected_pages": [17], "expected_label": "",
+    "expected_answer": "Each unit adds 0.4 to the log-odds, so 3 add 1.2: odds multiply by e^1.2 = about 3.32 (worked example, 4.2, p. 21).",
+    "expected_pages": [21], "expected_label": "",
     "must_include": [["3.32"]], "must_not_include": ["3.375"], "expect_idk": false
   },
   {
     "id": "C7", "category": "calculation",
     "question": "Compute the F1 score of a model with precision 0.67 and recall 0.80.",
-    "expected_answer": "F1 is the harmonic mean: 2 x 0.67 x 0.80 / (0.67 + 0.80) = about 0.729 (73%) (5.3, p. 22).",
-    "expected_pages": [22], "expected_label": "",
+    "expected_answer": "F1 is the harmonic mean: 2 x 0.67 x 0.80 / (0.67 + 0.80) = about 0.729 (73%) (5.3, p. 26).",
+    "expected_pages": [26], "expected_label": "",
     "must_include": [["0.7293", "0.729", "0.73", "72.9", "73%"]], "must_not_include": [], "expect_idk": false
   },
 

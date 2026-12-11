@@ -227,7 +227,7 @@ for c in store.chunks:
         for label in c.extra.get("equations", []):
             number = label.split()[-1]
             line = next((x.strip() for x in c.text.splitlines() if x.rstrip().endswith(f"({number})")), "")
-            print(f"{label} (page {c.printed_page}):\\n    {line}\\n")
+            print(f"{label} (page {c.page}):\\n    {line}\\n")
 """
 
 SEARCH_CELL = """
@@ -238,8 +238,7 @@ def show_search(query, k=6):
     for i, h in enumerate(hits, 1):
         c = h.chunk
         pic = f"{h.image_similarity:.3f}" if h.image_similarity is not None else "-"
-        page = str(c.printed_page)
-        print(f"{i:<3}{h.similarity:>6.3f}{h.bm25:>7.1f}{pic:>9}  {page:<5}{c.type:<8}{c.label or c.section}")
+        print(f"{i:<3}{h.similarity:>6.3f}{h.bm25:>7.1f}{pic:>9}  {c.page:<5}{c.type:<8}{c.label or c.section}")
     best = max(h.similarity for h in hits)
     gated = best < settings.min_similarity and not any(h.forced for h in hits)
     verdict = "below the gate: 'I don't know' without calling the LLM" if gated else "goes to the LLM"

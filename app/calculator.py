@@ -190,10 +190,11 @@ def is_known(value: float, decimals: int, known: list[float]) -> bool:
 def drop_unverified(text: str, known: list[float]) -> tuple[str, list[str]]:
     """Remove the sentences that contain a number which is not in `known`.
 
-    In a calculation answer every number must come from the question, the passages or the
-    Python steps. A number that does not was worked out by the LLM itself, which rule 6 of
-    the prompt forbids, and it is sometimes wrong ("1000/1450 ≈ 69%" next to a correct
-    0.6786 in the working). Returns the kept text and the numbers that caused a drop.
+    In a calculation answer the LLM writes computed values as {{placeholders}}; every number
+    it writes out itself must be an input (from the question or the passages it cites) or the
+    final result. Any other number was worked out by the LLM, which rule 6 of the prompt
+    forbids, and it is sometimes wrong ("1000/1450 ≈ 69%" next to a correct 0.6786 in the
+    working). Returns the kept text and the numbers that caused a drop.
     """
     kept, bad = [], []
     for sentence in _SENTENCE.split(text.strip()):
